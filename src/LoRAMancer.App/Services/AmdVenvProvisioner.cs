@@ -260,7 +260,7 @@ public sealed class AmdVenvProvisioner {
         string rootDir = Path.GetDirectoryName(venvPath) ?? string.Empty;
         string sdModelPath = Path.Combine(rootDir, "tools", "ai-toolkit", "toolkit", "stable_diffusion_model.py");
         if (!File.Exists(sdModelPath)) {
-            sdModelPath = Path.Combine(AppContext.BaseDirectory, "tools", "ai-toolkit", "toolkit", "stable_diffusion_model.py");
+            sdModelPath = Path.Combine(PlatformPaths.DataRoot, "tools", "ai-toolkit", "toolkit", "stable_diffusion_model.py");
         }
 
         if (File.Exists(sdModelPath)) {
@@ -286,7 +286,7 @@ public sealed class AmdVenvProvisioner {
         string rootDir = Path.GetDirectoryName(venvPath) ?? string.Empty;
         string chromaPath = Path.Combine(rootDir, "tools", "ai-toolkit", "extensions_built_in", "diffusion_models", "chroma", "chroma_model.py");
         if (!File.Exists(chromaPath)) {
-            chromaPath = Path.Combine(AppContext.BaseDirectory, "tools", "ai-toolkit", "extensions_built_in", "diffusion_models", "chroma", "chroma_model.py");
+            chromaPath = Path.Combine(PlatformPaths.DataRoot, "tools", "ai-toolkit", "extensions_built_in", "diffusion_models", "chroma", "chroma_model.py");
         }
 
         if (File.Exists(chromaPath)) {
@@ -313,7 +313,7 @@ public sealed class AmdVenvProvisioner {
             string[] fallbacks = new[] {
                 _settingsService?.Current.PreferredPythonPath ?? "",
                 AiToolkitSetupService.GetDefaultVenvPath() != null ? PlatformPaths.VenvPython(AiToolkitSetupService.GetDefaultVenvPath()) : "",
-                PlatformPaths.VenvPython(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", ".venv")),
+                PlatformPaths.VenvPython(Path.Combine(PlatformPaths.DataRoot, ".venv")),
                 PlatformPaths.VenvPython(Path.Combine(targetDirectory, "tools", "ai-toolkit", ".venv"))
             };
             foreach (var cand in fallbacks) {

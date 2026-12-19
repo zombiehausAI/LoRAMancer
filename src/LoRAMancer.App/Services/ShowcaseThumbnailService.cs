@@ -178,7 +178,7 @@ public sealed class ShowcaseThumbnailService {
         string[] candidates = new[] {
             "/usr/bin/ffmpeg",
             "/usr/local/bin/ffmpeg",
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "bin", "ffmpeg")
+            Path.Combine(PlatformPaths.DataRoot, "bin", "ffmpeg")
         };
 
         foreach (string candidate in candidates) {

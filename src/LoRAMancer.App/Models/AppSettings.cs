@@ -35,7 +35,6 @@ public sealed class AppSettings {
     public string LoraStorageDirectory { get; set; } = string.Empty;
     public string LastSubfolderPath { get; set; } = string.Empty;
     public string LastActiveLibraryId { get; set; } = string.Empty;
-    public string UpdateManifestUrl { get; set; } = "https://raw.githubusercontent.com/zombiehausAI/LoRAMancer/main/VERSION";
     public bool AutoCheckUpdatesOnStartup { get; set; } = true;
     public string StartupSection {
         get => string.IsNullOrWhiteSpace(_startupSection) ? "vault" : _startupSection;

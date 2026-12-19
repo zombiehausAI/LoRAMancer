@@ -46,7 +46,7 @@ public sealed class LoraMetadataAggregatorService {
         }.OrderBy(p => p.Priority).ToList();
 
         string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        _cacheDirectory = Path.Combine(userProfile, ".loramancer", "lora_cache");
+        _cacheDirectory = Path.Combine(PlatformPaths.DataRoot, "lora_cache");
         if (!Directory.Exists(_cacheDirectory)) {
             Directory.CreateDirectory(_cacheDirectory);
         }

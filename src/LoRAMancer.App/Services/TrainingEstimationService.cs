@@ -119,8 +119,8 @@ public sealed class TrainingEstimationService {
         }
 
         try {
-            string targetDir = string.IsNullOrWhiteSpace(outputDirectory) ? AppContext.BaseDirectory : outputDirectory;
-            string root = Path.GetPathRoot(Path.GetFullPath(targetDir)) ?? "C:\\";
+            string targetDir = string.IsNullOrWhiteSpace(outputDirectory) ? PlatformPaths.DataRoot : outputDirectory;
+            string root = Path.GetPathRoot(Path.GetFullPath(targetDir)) ?? "/";
             DriveInfo drive = new(root);
             result.AvailableDiskGb = drive.AvailableFreeSpace / (1024.0 * 1024.0 * 1024.0);
 

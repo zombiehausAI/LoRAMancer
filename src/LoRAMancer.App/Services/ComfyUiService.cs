@@ -122,14 +122,16 @@ public sealed class ComfyUiService : IDisposable {
         string lorasDir = _settingsService.Current.ComfyUiLorasDirectory;
 
         if (string.IsNullOrWhiteSpace(lorasDir) || !Directory.Exists(lorasDir)) {
-            // Auto-detect common ComfyUI locations on the same drive or system
-            string[] commonRoots = {
-                @"D:\AI\ComfyUI\models\loras",
-                @"D:\ComfyUI\models\loras",
-                @"C:\AI\ComfyUI\models\loras",
-                @"C:\ComfyUI\models\loras",
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "ComfyUI", "models", "loras")
-            };
+            // Auto-detect common ComfyUI locations
+            // Locations used by comfyui.sh (COMFYUI_PATH / COMFYUI_HOME) and a plain ~/ComfyUI checkout
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string? comfyPath = Environment.GetEnvironmentVariable("COMFYUI_PATH");
+            string? comfyHome = Environment.GetEnvironmentVariable("COMFYUI_HOME");
+            string[] commonRoots = new[] {
+                comfyPath is { Length: > 0 } ? Path.Combine(comfyPath, "models", "loras") : string.Empty,
+                Path.Combine(comfyHome is { Length: > 0 } ? comfyHome : Path.Combine(home, ".local", "opt", "comfyui"), "ComfyUI", "models", "loras"),
+                Path.Combine(home, "ComfyUI", "models", "loras")
+            }.Where(c => c.Length > 0).ToArray();
 
             foreach (var cand in commonRoots) {
                 if (Directory.Exists(cand)) {

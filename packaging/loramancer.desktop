@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=LoRAMancer
+Comment=LoRA training studio and library manager
+Exec=__EXEC_PATH__
+Icon=loramancer
+Terminal=false
+Type=Application
+Categories=Graphics;Development;
+StartupNotify=true
+StartupWMClass=loramancer

@@ -39,11 +39,7 @@ public sealed class ZombiehausPromptService {
         }
 
         // Default to ~/.loramancer/saved_prompts/ (User Home Settings directory)
-        string defaultDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".loramancer",
-            "saved_prompts"
-        );
+        string defaultDir = Path.Combine(PlatformPaths.DataRoot, "saved_prompts");
         Directory.CreateDirectory(defaultDir);
         return defaultDir;
     }

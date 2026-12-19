@@ -368,7 +368,7 @@
 
     private void InitRecipe() {
         if (_recipe == null) {
-            string outDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "chopshop");
+            string outDir = Path.Combine(PlatformPaths.DataRoot, "chopshop");
             if (!Directory.Exists(outDir)) {
                 try { Directory.CreateDirectory(outDir); } catch { }
             }
@@ -598,7 +598,7 @@
             TargetRank = savedRecipe.TargetRank,
             UseDenoisingTies = savedRecipe.UseDenoisingTies,
             OutputPath = string.IsNullOrWhiteSpace(savedRecipe.OutputPath)
-                ? Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "chopshop"), $"{savedRecipe.RecipeName}.safetensors")
+                ? Path.Combine(Path.Combine(PlatformPaths.DataRoot, "chopshop"), $"{savedRecipe.RecipeName}.safetensors")
                 : savedRecipe.OutputPath
         };
 

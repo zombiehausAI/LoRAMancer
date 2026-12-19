@@ -16,7 +16,7 @@ public sealed class DatasetInspectorService {
         // If path is a zip archive, automatically extract it into user profile .loramancer/extracted_datasets/<name>
         if (File.Exists(inputPath) && inputPath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) {
             string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            string baseExtractDir = Path.Combine(userProfile, ".loramancer", "extracted_datasets");
+            string baseExtractDir = Path.Combine(PlatformPaths.DataRoot, "extracted_datasets");
             string safeName = Path.GetFileNameWithoutExtension(inputPath);
             string targetDir = Path.Combine(baseExtractDir, safeName);
 

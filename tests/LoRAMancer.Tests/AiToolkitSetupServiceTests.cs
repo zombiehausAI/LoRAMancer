@@ -29,8 +29,23 @@ public class AiToolkitSetupServiceTests : IDisposable {
         ProcessRunner runner = new();
         AiToolkitSetupService service = new(runner, settingsService);
 
-        string expectedPath = Path.Combine(AppContext.BaseDirectory, "tools", "ai-toolkit");
+        string expectedPath = Path.Combine(PlatformPaths.DataRoot, "tools", "ai-toolkit");
         Assert.Equal(expectedPath, service.GetInstallDirectory());
+        // Mutable data must never live in the (replaceable) install directory.
+        Assert.False(expectedPath.StartsWith(AppContext.BaseDirectory, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void DataRoot_HonoursLoramancerDataOverride() {
+        string custom = Path.Combine(_testTempDir, "data");
+        string? previous = Environment.GetEnvironmentVariable("LORAMANCER_DATA");
+        try {
+            Environment.SetEnvironmentVariable("LORAMANCER_DATA", custom);
+            Assert.Equal(custom, PlatformPaths.DataRoot);
+            Assert.Equal(Path.Combine(custom, ".venv"), AiToolkitSetupService.GetDefaultVenvPath());
+        } finally {
+            Environment.SetEnvironmentVariable("LORAMANCER_DATA", previous);
+        }
     }
 
     [Fact]

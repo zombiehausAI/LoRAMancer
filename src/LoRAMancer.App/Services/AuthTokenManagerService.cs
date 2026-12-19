@@ -20,7 +20,7 @@ public sealed class AuthTokenManagerService {
         } else {
             string dir = _settingsService.SettingsDirectory;
             if (string.IsNullOrWhiteSpace(dir)) {
-                dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer");
+                dir = PlatformPaths.DataRoot;
             }
             if (!Directory.Exists(dir)) {
                 Directory.CreateDirectory(dir);

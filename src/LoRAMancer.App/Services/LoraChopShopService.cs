@@ -246,7 +246,7 @@ public sealed class LoraChopShopService {
     }
 
     public static string GetRecipeDirectory() {
-        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "chopshop_recipes");
+        string dir = Path.Combine(PlatformPaths.DataRoot, "chopshop_recipes");
         if (!Directory.Exists(dir)) {
             Directory.CreateDirectory(dir);
         }
@@ -591,7 +591,7 @@ if __name__ == '__main__':
         using var md5 = System.Security.Cryptography.MD5.Create();
         string hash = Convert.ToHexString(md5.ComputeHash(Encoding.UTF8.GetBytes(hashInput)))[..12].ToLowerInvariant();
 
-        string outDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "aux_slices");
+        string outDir = Path.Combine(PlatformPaths.DataRoot, "aux_slices");
         Directory.CreateDirectory(outDir);
         string baseName = Path.GetFileNameWithoutExtension(sourceLoraPath);
         string outputPath = Path.Combine(outDir, $"{baseName}_slice_{hash}.safetensors");

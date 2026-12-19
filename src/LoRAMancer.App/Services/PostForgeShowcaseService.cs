@@ -170,7 +170,7 @@ public sealed class PostForgeShowcaseService {
             if (Directory.Exists(repoOutputs)) {
                 settings.ShowcaseDirectories.Add(repoOutputs);
             }
-            string appOutputs = Path.Combine(AppContext.BaseDirectory, "outputs");
+            string appOutputs = Path.Combine(PlatformPaths.DataRoot, "outputs");
             if (Directory.Exists(appOutputs) && !settings.ShowcaseDirectories.Contains(appOutputs, StringComparer.OrdinalIgnoreCase)) {
                 settings.ShowcaseDirectories.Add(appOutputs);
             }

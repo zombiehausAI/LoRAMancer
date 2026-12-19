@@ -18,16 +18,8 @@ public sealed class AiToolkitSetupService {
         _venvProvisioner = venvProvisioner;
     }
 
-    public static string GetApplicationRoot() {
-        string baseDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        if (baseDir.EndsWith("bin", StringComparison.OrdinalIgnoreCase)) {
-            string? parent = Directory.GetParent(baseDir)?.FullName;
-            if (!string.IsNullOrEmpty(parent)) {
-                return parent;
-            }
-        }
-        return baseDir;
-    }
+    /// <summary>Per-user data root that holds the .venv, tools/ai-toolkit and caches (never the install directory).</summary>
+    public static string GetApplicationRoot() => PlatformPaths.DataRoot;
 
     public static string GetDefaultVenvPath() {
         return Path.Combine(GetApplicationRoot(), ".venv");

@@ -621,7 +621,7 @@
             : "llama3.2-vision";
 
         string userHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        _destinationFolder = Path.Combine(userHome, ".loramancer", "harvested_datasets");
+        _destinationFolder = Path.Combine(PlatformPaths.DataRoot, "harvested_datasets");
     }
 
     private IEnumerable<string> GetOllamaModelOptions() {
@@ -908,7 +908,7 @@
         }
         string userHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string sanitized = Regex.Replace(_newCatalogName, @"[^a-zA-Z0-9_\-]", "_");
-        _destinationFolder = Path.Combine(userHome, ".loramancer", "catalogs", sanitized);
+        _destinationFolder = Path.Combine(PlatformPaths.DataRoot, "catalogs", sanitized);
         _showSaveCatalogModal = true;
     }
 
@@ -917,7 +917,7 @@
 
         string dest = !string.IsNullOrWhiteSpace(_destinationFolder)
             ? _destinationFolder
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "catalogs", Regex.Replace(_newCatalogName, @"[^a-zA-Z0-9_\-]", "_"));
+            : Path.Combine(PlatformPaths.DataRoot, "catalogs", Regex.Replace(_newCatalogName, @"[^a-zA-Z0-9_\-]", "_"));
 
         var cat = new HarvestCatalog {
             Name = _newCatalogName.Trim(),

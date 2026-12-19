@@ -280,7 +280,7 @@ public sealed class TrainingRunnerService {
         }
 
         if (string.IsNullOrWhiteSpace(effectiveScriptPath) || !File.Exists(effectiveScriptPath)) {
-            string localRun = Path.Combine(AppContext.BaseDirectory, "tools", "ai-toolkit", "run.py");
+            string localRun = Path.Combine(PlatformPaths.DataRoot, "tools", "ai-toolkit", "run.py");
             if (File.Exists(localRun)) {
                 effectiveScriptPath = localRun;
             } else {

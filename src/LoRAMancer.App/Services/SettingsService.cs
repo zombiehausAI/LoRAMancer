@@ -24,7 +24,7 @@ public sealed class SettingsService {
             SettingsDirectory = Path.GetDirectoryName(customSettingsPath) ?? string.Empty;
         } else {
             string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            SettingsDirectory = Path.Combine(userProfile, ".loramancer");
+            SettingsDirectory = PlatformPaths.DataRoot;
             if (!Directory.Exists(SettingsDirectory)) {
                 Directory.CreateDirectory(SettingsDirectory);
             }

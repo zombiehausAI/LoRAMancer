@@ -619,7 +619,7 @@ public sealed class PluginManagerService : IDisposable {
         string venvPath = Path.Combine(manifest.DirectoryPath, ".venv");
         string pythonExe = PlatformPaths.VenvPython(venvPath);
         if (!File.Exists(pythonExe)) {
-            string appVenv = PlatformPaths.VenvPython(Path.Combine(AppContext.BaseDirectory, ".venv"));
+            string appVenv = PlatformPaths.VenvPython(Path.Combine(PlatformPaths.DataRoot, ".venv"));
             if (File.Exists(appVenv)) {
                 pythonExe = appVenv;
             } else {
@@ -741,7 +741,7 @@ public sealed class PluginManagerService : IDisposable {
         string venvPath = Path.Combine(manifest.DirectoryPath, ".venv");
         string pythonExe = PlatformPaths.VenvPython(venvPath);
         if (!File.Exists(pythonExe)) {
-            string appVenv = PlatformPaths.VenvPython(Path.Combine(AppContext.BaseDirectory, ".venv"));
+            string appVenv = PlatformPaths.VenvPython(Path.Combine(PlatformPaths.DataRoot, ".venv"));
             if (File.Exists(appVenv)) {
                 pythonExe = appVenv;
             } else {
@@ -826,7 +826,7 @@ public sealed class PluginManagerService : IDisposable {
     /// </summary>
     public static string GetSharedScraperVenvPath() {
         string userHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return Path.Combine(userHome, ".loramancer", "scraper_venv");
+        return Path.Combine(PlatformPaths.DataRoot, "scraper_venv");
     }
 
     /// <summary>
@@ -879,7 +879,7 @@ public sealed class PluginManagerService : IDisposable {
             if (File.Exists(unixVenv)) return unixVenv;
         }
 
-        string appVenv = PlatformPaths.VenvPython(Path.Combine(AppContext.BaseDirectory, ".venv"));
+        string appVenv = PlatformPaths.VenvPython(Path.Combine(PlatformPaths.DataRoot, ".venv"));
         if (File.Exists(appVenv)) return appVenv;
 
         string currentVenv = PlatformPaths.VenvPython(Path.Combine(Directory.GetCurrentDirectory(), ".venv"));
@@ -893,7 +893,7 @@ public sealed class PluginManagerService : IDisposable {
     /// </summary>
     public static string GetScraperConfigDirectory() {
         string userHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string scraperDir = Path.Combine(userHome, ".loramancer", "scrapers");
+        string scraperDir = Path.Combine(PlatformPaths.DataRoot, "scrapers");
         if (!Directory.Exists(scraperDir)) {
             Directory.CreateDirectory(scraperDir);
         }
@@ -905,7 +905,7 @@ public sealed class PluginManagerService : IDisposable {
     /// </summary>
     public static string GetPluginConfigDirectory() {
         string userHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string configDir = Path.Combine(userHome, ".loramancer", "plugin_configs");
+        string configDir = Path.Combine(PlatformPaths.DataRoot, "plugin_configs");
         if (!Directory.Exists(configDir)) {
             Directory.CreateDirectory(configDir);
         }

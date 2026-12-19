@@ -14,7 +14,7 @@ public sealed class TrainingRecipeService {
     };
 
     public string GetRecipeDirectory() {
-        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "training_recipes");
+        string dir = Path.Combine(PlatformPaths.DataRoot, "training_recipes");
         if (!Directory.Exists(dir)) {
             Directory.CreateDirectory(dir);
         }

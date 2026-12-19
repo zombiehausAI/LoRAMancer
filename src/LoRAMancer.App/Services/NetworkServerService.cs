@@ -558,13 +558,13 @@ public sealed class NetworkServerService : IAsyncDisposable {
             var req = await JsonSerializer.DeserializeAsync<WebTrainingRequestDto>(request.Body);
             if (req == null) return Results.BadRequest(new { error = "Invalid training parameters." });
 
-            string runsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "remote_runs");
+            string runsDir = Path.Combine(PlatformPaths.DataRoot, "remote_runs");
             Directory.CreateDirectory(runsDir);
             string configPath = Path.Combine(runsDir, $"{req.RunName}_config.yaml");
 
             string finalYaml = req.RawConfigYaml ?? string.Empty;
             if (string.IsNullOrWhiteSpace(finalYaml) && _configBuilder != null) {
-                string outDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "outputs", req.RunName);
+                string outDir = Path.Combine(PlatformPaths.DataRoot, "outputs", req.RunName);
                 Directory.CreateDirectory(outDir);
 
                 var tc = new TrainingConfig {
@@ -598,7 +598,7 @@ public sealed class NetworkServerService : IAsyncDisposable {
 
             string venvPath = Path.Combine(Directory.GetCurrentDirectory(), ".venv");
             if (!Directory.Exists(venvPath)) {
-                venvPath = Path.Combine(AppContext.BaseDirectory, ".venv");
+                venvPath = Path.Combine(PlatformPaths.DataRoot, ".venv");
             }
 
             var job = _trainingRunner.EnqueueJob(configPath, venvPath, null, req.RunName);
@@ -681,7 +681,7 @@ public sealed class NetworkServerService : IAsyncDisposable {
             }
 
             string venvPath = Path.Combine(Directory.GetCurrentDirectory(), ".venv");
-            if (!Directory.Exists(venvPath)) venvPath = Path.Combine(AppContext.BaseDirectory, ".venv");
+            if (!Directory.Exists(venvPath)) venvPath = Path.Combine(PlatformPaths.DataRoot, ".venv");
 
             var job = _trainingRunner.EnqueueJob(record.ConfigYamlPath, venvPath, null, record.Name);
             return Results.Accepted($"/api/v1/history/retry/{id}", new {
@@ -698,9 +698,9 @@ public sealed class NetworkServerService : IAsyncDisposable {
             var foundFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var searchPaths = new List<string> {
                 GetEffectiveUploadsDirectory(),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "outputs"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "remote_runs"),
-                Path.Combine(AppContext.BaseDirectory, "outputs")
+                Path.Combine(PlatformPaths.DataRoot, "outputs"),
+                Path.Combine(PlatformPaths.DataRoot, "remote_runs"),
+                Path.Combine(PlatformPaths.DataRoot, "outputs")
             };
 
             if (!string.IsNullOrWhiteSpace(_settingsService.Current.DefaultOutputDirectory)) {
@@ -1312,7 +1312,7 @@ public sealed class NetworkServerService : IAsyncDisposable {
 
             string targetDir = !string.IsNullOrWhiteSpace(dto.DestinationFolder)
                 ? dto.DestinationFolder
-                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "harvested", DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+                : Path.Combine(PlatformPaths.DataRoot, "harvested", DateTime.Now.ToString("yyyyMMdd_HHmmss"));
 
             Directory.CreateDirectory(targetDir);
 
@@ -1483,7 +1483,7 @@ public sealed class NetworkServerService : IAsyncDisposable {
             Directory.CreateDirectory(configured);
             return configured;
         }
-        string defaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "uploads");
+        string defaultDir = Path.Combine(PlatformPaths.DataRoot, "uploads");
         Directory.CreateDirectory(defaultDir);
         return defaultDir;
     }

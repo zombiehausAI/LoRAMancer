@@ -47,7 +47,7 @@ public sealed class StudioSessionService {
             _sessionFilePath = customSessionPath;
         } else {
             string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            string baseDir = Path.Combine(userProfile, ".loramancer");
+            string baseDir = PlatformPaths.DataRoot;
             if (!Directory.Exists(baseDir)) {
                 Directory.CreateDirectory(baseDir);
             }

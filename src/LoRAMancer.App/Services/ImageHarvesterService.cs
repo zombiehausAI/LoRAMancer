@@ -1597,7 +1597,7 @@ public sealed class ImageHarvesterService {
 
     public static string GetCatalogsFilePath() {
         string userHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return Path.Combine(userHome, ".loramancer", "harvest_catalogs.json");
+        return Path.Combine(PlatformPaths.DataRoot, "harvest_catalogs.json");
     }
 
     public async Task<List<HarvestCatalog>> GetCatalogsAsync() {

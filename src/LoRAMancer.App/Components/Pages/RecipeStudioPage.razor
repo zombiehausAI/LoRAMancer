@@ -1172,7 +1172,7 @@
             RunName = _runName.Trim(),
             TargetBaseModel = !string.IsNullOrWhiteSpace(_customBaseModelPath) ? _customBaseModelPath : _targetBaseModel,
             DatasetDirectory = _datasetDirectory.Trim(),
-            OutputDirectory = !string.IsNullOrWhiteSpace(_outputDirectory) ? _outputDirectory.Trim() : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "outputs"),
+            OutputDirectory = !string.IsNullOrWhiteSpace(_outputDirectory) ? _outputDirectory.Trim() : Path.Combine(PlatformPaths.DataRoot, "outputs"),
             TriggerWord = _triggerWord.Trim(),
             AuxiliaryLoraPath = _enableAuxiliaryLora ? (auxiliaryPathOverride ?? _auxiliaryLoraPath) : string.Empty,
             AuxiliaryLoraWeight = _auxiliaryLoraWeight,
@@ -1231,7 +1231,7 @@
 
             var config = BuildConfig(effectiveAuxPath);
             string yaml = ConfigBuilder.BuildAiToolkitYaml(config);
-            string outDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "recipes");
+            string outDir = Path.Combine(PlatformPaths.DataRoot, "recipes");
             Directory.CreateDirectory(outDir);
             string filePath = Path.Combine(outDir, $"{_runName}_aitoolkit.yaml");
             await File.WriteAllTextAsync(filePath, yaml);
@@ -1303,7 +1303,7 @@
 
         var config = BuildConfig(effectiveAuxPath);
         string yaml = ConfigBuilder.BuildAiToolkitYaml(config);
-        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "runs");
+        string dir = Path.Combine(PlatformPaths.DataRoot, "runs");
         Directory.CreateDirectory(dir);
         string configPath = Path.Combine(dir, $"{config.RunName}_aitoolkit.yaml");
         await File.WriteAllTextAsync(configPath, yaml);

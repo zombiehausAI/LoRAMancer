@@ -7,7 +7,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <EnableDefaultCssItems>false</EnableDefaultCssItems>
         <Nullable>enable</Nullable>
-        <AssemblyName>LoRAMancer</AssemblyName>
+        <AssemblyName>loramancer</AssemblyName>
         <NoWarn>$(NoWarn);NU1903</NoWarn>
     </PropertyGroup>
 
@@ -16,6 +16,10 @@
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
         <Content Include="Resources\AppIcon\appicon.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+        <Content Include="..\..\plugins\**\*" Exclude="..\..\plugins\**\bin\**;..\..\plugins\**\obj\**;..\..\plugins\**\__pycache__\**;..\..\plugins\**\.venv\**;..\..\plugins\**\*.csproj">
+            <Link>plugins\%(RecursiveDir)%(Filename)%(Extension)</Link>
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
         <Content Include="..\..\docs\**\*.md">
@@ -29,7 +33,7 @@
         <PackageReference Include="Photino.Blazor" Version="4.0.13" />
         <PackageReference Include="MudBlazor" Version="8.2.0" />
         <PackageReference Include="Npgsql" Version="10.0.3" />
-        <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
+        <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
         <PackageReference Include="YamlDotNet" Version="16.3.0" />
         <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.2" />
         <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.11" />

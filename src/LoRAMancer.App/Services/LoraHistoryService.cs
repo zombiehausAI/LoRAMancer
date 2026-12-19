@@ -16,7 +16,7 @@ public sealed class LoraHistoryService {
             _historyDirectory = customHistoryDir;
         } else {
             string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            _historyDirectory = Path.Combine(userProfile, ".loramancer", "history");
+            _historyDirectory = Path.Combine(PlatformPaths.DataRoot, "history");
         }
         _historyFilePath = Path.Combine(_historyDirectory, "history.json");
     }

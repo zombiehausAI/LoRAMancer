@@ -98,12 +98,7 @@ public sealed class LoraLibraryService {
             _httpClient
         );
 
-        string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string primaryCacheDir = Path.Combine(userProfile, ".LoRAMancer", "lora_cache");
-        string legacyCacheDir = Path.Combine(userProfile, ".loramancer", "lora_cache");
-        _cacheDirectory = Directory.Exists(primaryCacheDir) || !Directory.Exists(legacyCacheDir)
-            ? primaryCacheDir
-            : legacyCacheDir;
+        _cacheDirectory = Path.Combine(PlatformPaths.DataRoot, "lora_cache");
         Directory.CreateDirectory(_cacheDirectory);
 
         // Restore previously selected folder paths across sessions

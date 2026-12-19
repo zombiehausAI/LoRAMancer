@@ -27,7 +27,7 @@ public sealed class LoraDatabaseService : IDisposable {
 
     public LoraDatabaseService(SettingsService? settingsService = null) {
         _settingsService = settingsService;
-        string appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".LoRAMancer");
+        string appDir = PlatformPaths.DataRoot;
         if (!Directory.Exists(appDir)) {
             Directory.CreateDirectory(appDir);
         }

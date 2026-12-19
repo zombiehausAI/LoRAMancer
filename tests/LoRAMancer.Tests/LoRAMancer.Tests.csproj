@@ -21,7 +21,7 @@
 
     <ItemGroup>
         <PackageReference Include="YamlDotNet" Version="16.3.0" />
-        <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
+        <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
         <PackageReference Include="MudBlazor" Version="8.2.0" />
         <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.2" />
         <PackageReference Include="Npgsql" Version="10.0.3" />

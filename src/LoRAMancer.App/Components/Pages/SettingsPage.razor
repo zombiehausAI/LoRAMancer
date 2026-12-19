@@ -645,10 +645,7 @@
         <div class="px-4 pb-4">
             <MudGrid>
                 <MudItem xs="12" md="6">
-                    <MudTextField @bind-Value="_settings.PreferredPythonPath" Label="Preferred Python Executable" Variant="Variant.Outlined" HelperText="Name on PATH or full path to python.exe (Python 3.12+ required)" />
-                </MudItem>
-                <MudItem xs="12" md="6">
-                    <MudTextField @bind-Value="_settings.UpdateManifestUrl" Label="Auto-Update Manifest URL" Variant="Variant.Outlined" HelperText="Remote endpoint serving version.json updates" />
+                    <MudTextField @bind-Value="_settings.PreferredPythonPath" Label="Preferred Python Executable" Variant="Variant.Outlined" HelperText="Name on PATH or full path (e.g. python3.12). Python 3.12 recommended" />
                 </MudItem>
 
                 <MudItem xs="12">
@@ -1497,7 +1494,6 @@
 
 @code {
     private AppSettings _settings = new();
-    private bool _isTestingUrls;
     private readonly Dictionary<string, (bool Reachable, string Message)> _urlStatuses = new();
 
     private bool _isSettingUpToolkit;
@@ -2341,13 +2337,13 @@
     private bool _hasLegacyLorasDb;
 
     private void CheckLegacyDatabaseStatus() {
-        string appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".LoRAMancer");
+        string appDir = PlatformPaths.DataRoot;
         string legacyDb = Path.Combine(appDir, "loras.db");
         _hasLegacyLorasDb = File.Exists(legacyDb);
     }
 
     private void DeleteLegacyDatabase() {
-        string appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".LoRAMancer");
+        string appDir = PlatformPaths.DataRoot;
         string legacyDb = Path.Combine(appDir, "loras.db");
         try {
             if (File.Exists(legacyDb)) {
@@ -2371,7 +2367,7 @@
             string? folder = await FileDialogService.PickFolderAsync("Select Destination for Database Backup");
             if (string.IsNullOrWhiteSpace(folder)) {
                 string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                folder = Path.Combine(userProfile, ".LoRAMancer", "backups");
+                folder = Path.Combine(PlatformPaths.DataRoot, "backups");
             }
 
             if (!Directory.Exists(folder)) {

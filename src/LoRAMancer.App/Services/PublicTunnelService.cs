@@ -112,8 +112,8 @@ public sealed class PublicTunnelService : IAsyncDisposable {
     private static string FindCloudflaredExecutable() {
         string[] candidates = {
             "cloudflared",
-            Path.Combine(AppContext.BaseDirectory, "tools", "cloudflared"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "bin", "cloudflared")
+            Path.Combine(PlatformPaths.DataRoot, "bin", "cloudflared"),
+            "/usr/local/bin/cloudflared"
         };
 
         foreach (string candidate in candidates) {

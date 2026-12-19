@@ -231,7 +231,7 @@ public sealed class ThemeService {
         _settingsService = settingsService;
 
         string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        _themesDirectory = Path.Combine(userProfile, ".LoRAMancer", "themes");
+        _themesDirectory = Path.Combine(PlatformPaths.DataRoot, "themes");
         try {
             Directory.CreateDirectory(_themesDirectory);
         } catch {

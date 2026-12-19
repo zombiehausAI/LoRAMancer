@@ -10,7 +10,7 @@ namespace LoRAMancer.App.Services;
 public sealed partial class AutoUpdateService {
     private readonly HttpClient _httpClient;
     private const string GitHubApiBase = "https://api.github.com/repos/zombiehausAI/LoRAMancer/releases";
-    private const string FallbackStaticUrl = "https://raw.githubusercontent.com/zombiehausAI/LoRAMancer/main/installer/version.json";
+    private const string ReleaseAssetSuffix = "-linux-x64.tar.gz";
 
     public event Action<int>? OnDownloadProgress;
 
@@ -27,17 +27,12 @@ public sealed partial class AutoUpdateService {
     public string CurrentVersion {
         get {
             try {
-                string[] searchPaths = [
-                    Path.Combine(AppContext.BaseDirectory, "version.json"),
-                    Path.Combine(Directory.GetCurrentDirectory(), "version.json")
-                ];
-                foreach (string path in searchPaths) {
-                    if (File.Exists(path)) {
-                        string json = File.ReadAllText(path);
-                        using JsonDocument doc = JsonDocument.Parse(json);
-                        if (doc.RootElement.TryGetProperty("version", out JsonElement vElem) && !string.IsNullOrWhiteSpace(vElem.GetString())) {
-                            return vElem.GetString()!.Trim();
-                        }
+                // install.sh ships a VERSION file next to the binaries; it is the single source of truth.
+                string versionFile = Path.Combine(AppContext.BaseDirectory, "VERSION");
+                if (File.Exists(versionFile)) {
+                    string v = File.ReadAllText(versionFile).Trim();
+                    if (!string.IsNullOrWhiteSpace(v)) {
+                        return v;
                     }
                 }
             } catch { }
@@ -86,7 +81,7 @@ public sealed partial class AutoUpdateService {
                         string assetName = asset.TryGetProperty("name", out JsonElement aName) ? (aName.GetString() ?? string.Empty) : string.Empty;
                         string assetDownload = asset.TryGetProperty("browser_download_url", out JsonElement aUrl) ? (aUrl.GetString() ?? string.Empty) : string.Empty;
 
-                        if (assetName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) {
+                        if (assetName.EndsWith(ReleaseAssetSuffix, StringComparison.OrdinalIgnoreCase)) {
                             if (string.IsNullOrEmpty(downloadUrl) || assetName.Contains(latestVersionStr, StringComparison.OrdinalIgnoreCase)) {
                                 downloadUrl = assetDownload;
                             }
@@ -119,41 +114,8 @@ public sealed partial class AutoUpdateService {
             }
         } catch { }
 
-        // Fallback to static version.json if API rate-limited or unreachable
-        return await CheckStaticFallbackAsync(cancellationToken);
-    }
-
-    private async Task<UpdateCheckResult> CheckStaticFallbackAsync(CancellationToken cancellationToken) {
-        try {
-            using HttpResponseMessage response = await _httpClient.GetAsync(FallbackStaticUrl, cancellationToken);
-            if (!response.IsSuccessStatusCode) {
-                return DefaultResult();
-            }
-
-            string json = await response.Content.ReadAsStringAsync(cancellationToken);
-            using JsonDocument doc = JsonDocument.Parse(json);
-            JsonElement root = doc.RootElement;
-
-            string latestVersionStr = root.TryGetProperty("version", out JsonElement vElem) ? (vElem.GetString() ?? CurrentVersion) : CurrentVersion;
-            string downloadUrl = root.TryGetProperty("downloadUrl", out JsonElement dElem) ? (dElem.GetString() ?? string.Empty) : string.Empty;
-            string sha256 = root.TryGetProperty("sha256", out JsonElement shaElem) ? (shaElem.GetString() ?? string.Empty) : string.Empty;
-            string changelog = root.TryGetProperty("changelog", out JsonElement chElem) ? (chElem.GetString() ?? string.Empty) : string.Empty;
-            bool isMandatory = root.TryGetProperty("mandatory", out JsonElement mandElem) && mandElem.GetBoolean();
-
-            bool isNewer = CompareVersions(latestVersionStr, CurrentVersion) > 0;
-
-            return new UpdateCheckResult {
-                IsUpdateAvailable = isNewer,
-                CurrentVersion = CurrentVersion,
-                LatestVersion = latestVersionStr,
-                DownloadUrl = downloadUrl,
-                Sha256Checksum = sha256,
-                Changelog = changelog,
-                IsMandatory = isMandatory
-            };
-        } catch {
-            return DefaultResult();
-        }
+        // API rate-limited or unreachable: report no update.
+        return DefaultResult();
     }
 
     private UpdateCheckResult DefaultResult() {
@@ -167,7 +129,7 @@ public sealed partial class AutoUpdateService {
     public async Task<string> DownloadUpdateAsync(string downloadUrl, string expectedSha256, CancellationToken cancellationToken = default) {
         ArgumentException.ThrowIfNullOrWhiteSpace(downloadUrl);
 
-        string tempFile = Path.Combine(Path.GetTempPath(), $"LoRAMancer-Update-{Guid.NewGuid():N}.exe");
+        string tempFile = Path.Combine(Path.GetTempPath(), $"loramancer-update-{Guid.NewGuid():N}.tar.gz");
 
         using HttpResponseMessage response = await _httpClient.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         response.EnsureSuccessStatusCode();
@@ -212,17 +174,30 @@ public sealed partial class AutoUpdateService {
         return tempFile;
     }
 
-    public void LaunchInstallerAndExit(string installerPath) {
-        ArgumentException.ThrowIfNullOrWhiteSpace(installerPath);
-        if (!File.Exists(installerPath)) {
-            throw new FileNotFoundException("Installer executable not found", installerPath);
+    /// <summary>
+    /// Extracts the downloaded release tarball and runs its own install.sh (user-level, ~/.local), then starts the new version.
+    /// Runs detached so the installer survives this process exiting.
+    /// </summary>
+    public void LaunchInstallerAndExit(string tarballPath) {
+        ArgumentException.ThrowIfNullOrWhiteSpace(tarballPath);
+        if (!File.Exists(tarballPath)) {
+            throw new FileNotFoundException("Update archive not found", tarballPath);
         }
 
-        Process.Start(new ProcessStartInfo {
-            FileName = installerPath,
-            Arguments = "/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS",
-            UseShellExecute = true
-        });
+        string workDir = Path.Combine(Path.GetTempPath(), $"loramancer-update-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(workDir);
+
+        string script =
+            $"set -e; tar -xzf '{tarballPath}' -C '{workDir}' --strip-components=1; " +
+            $"LORAMANCER_UPDATE=1 bash '{workDir}/install.sh' install; " +
+            $"rm -rf '{workDir}' '{tarballPath}'; " +
+            $"exec \"$HOME/.local/bin/loramancer\"";
+
+        ProcessStartInfo psi = new("setsid") { UseShellExecute = false, CreateNoWindow = true };
+        psi.ArgumentList.Add("bash");
+        psi.ArgumentList.Add("-c");
+        psi.ArgumentList.Add($"sleep 1; {script}");
+        Process.Start(psi);
 
         Environment.Exit(0);
     }
@@ -259,7 +234,7 @@ public sealed partial class AutoUpdateService {
         }
 
         foreach (string line in lines) {
-            if (line.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) {
+            if (line.EndsWith(ReleaseAssetSuffix, StringComparison.OrdinalIgnoreCase)) {
                 string[] parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 if (parts.Length > 0 && parts[0].Length == 64) {
                     return parts[0];

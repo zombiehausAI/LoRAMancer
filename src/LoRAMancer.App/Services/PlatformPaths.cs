@@ -28,5 +28,20 @@ public static class PlatformPaths {
         return null;
     }
 
+    /// <summary>
+    /// Mutable per-user data (settings, .venv, tools/ai-toolkit, cache, outputs). Kept out of the install directory so
+    /// updates, which replace the install directory, never touch it. Override with LORAMANCER_DATA.
+    /// </summary>
+    public static string DataRoot {
+        get {
+            string? custom = Environment.GetEnvironmentVariable("LORAMANCER_DATA");
+            string root = !string.IsNullOrWhiteSpace(custom)
+                ? custom
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer");
+            Directory.CreateDirectory(root);
+            return root;
+        }
+    }
+
     public static string RocmDirectory => Environment.GetEnvironmentVariable("ROCM_PATH") is { Length: > 0 } p ? p : "/opt/rocm";
 }
