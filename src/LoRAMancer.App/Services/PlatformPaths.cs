@@ -13,5 +13,20 @@ public static class PlatformPaths {
             ? DefaultPython
             : configured;
 
+    /// <summary>Prefers python3.12 (what ai-toolkit and the PyTorch wheels target), then 3.11, then python3.</summary>
+    public static string FindPython() =>
+        new[] { "python3.12", "python3.11" }.FirstOrDefault(c => OnPath(c) != null) ?? DefaultPython;
+
+    public static string? OnPath(string executable) {
+        foreach (string dir in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)) {
+            string candidate = Path.Combine(dir, executable);
+            if (File.Exists(candidate)) {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
     public static string RocmDirectory => Environment.GetEnvironmentVariable("ROCM_PATH") is { Length: > 0 } p ? p : "/opt/rocm";
 }

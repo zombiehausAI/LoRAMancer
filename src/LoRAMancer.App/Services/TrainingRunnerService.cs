@@ -340,9 +340,12 @@ public sealed class TrainingRunnerService {
         if (envInfo.DetectedVendor == HardwareVendor.Amd) {
             startInfo.EnvironmentVariables["PYTORCH_ROCM_ARCH"] = "native";
             startInfo.EnvironmentVariables["MIOPEN_FIND_MODE"] = "FAST";
-            startInfo.EnvironmentVariables["HSA_OVERRIDE_GFX_VERSION"] = "11.0.0";
-            AmdVenvProvisioner.PatchRocmSdkDistInfo(venvPath, msg => OnLogReceived?.Invoke(msg));
-            AmdVenvProvisioner.PatchTorchaoDistributedUtils(venvPath, msg => OnLogReceived?.Invoke(msg));
+            // 11.0.0 targets RDNA3 (RX 7000); use 10.3.0 for RDNA2 (RX 6000). An existing value in the environment wins.
+            startInfo.EnvironmentVariables["HSA_OVERRIDE_GFX_VERSION"] = Environment.GetEnvironmentVariable("HSA_OVERRIDE_GFX_VERSION") ?? "11.0.0";
+            startInfo.EnvironmentVariables["TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL"] = Environment.GetEnvironmentVariable("TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL") ?? "1";
+            startInfo.EnvironmentVariables["HIP_FORCE_DEV_KERNARG"] = Environment.GetEnvironmentVariable("HIP_FORCE_DEV_KERNARG") ?? "1";
+            startInfo.EnvironmentVariables["PYTORCH_ALLOC_CONF"] = Environment.GetEnvironmentVariable("PYTORCH_ALLOC_CONF") ?? "garbage_collection_threshold:0.8,max_split_size_mb:512";
+            AmdVenvProvisioner.PatchAiToolkitSources(venvPath, msg => OnLogReceived?.Invoke(msg));
         } else if (envInfo.DetectedVendor == HardwareVendor.Nvidia) {
             startInfo.EnvironmentVariables["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID";
         } else if (envInfo.DetectedVendor == HardwareVendor.Intel) {

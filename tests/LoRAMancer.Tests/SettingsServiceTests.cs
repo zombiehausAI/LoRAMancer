@@ -11,9 +11,9 @@ public sealed class SettingsServiceTests {
         try {
             SettingsService service = new(null, tempFile);
             AppSettings newSettings = new() {
-                RocmBaseUrl = "https://repo.radeon.com/rocm/windows/rocm-rel-7.3.0",
-                PyTorchVersion = "2.10.0+rocm7.3.0",
-                TorchWheelUrl = "https://repo.radeon.com/rocm/windows/rocm-rel-7.3.0/torch-2.10.0+rocm7.3.0-cp312-cp312-win_amd64.whl"
+                AmdIndexUrl = "https://download.pytorch.org/whl/rocm6.4",
+                PyTorchVersion = "2.10.0+rocm6.4",
+                AmdPackageSpec = "torch==2.10.0"
             };
 
             await service.SaveSettingsAsync(newSettings);
@@ -21,23 +21,12 @@ public sealed class SettingsServiceTests {
             SettingsService reloadedService = new(null, tempFile);
             AppSettings loaded = reloadedService.LoadSettings();
 
-            Assert.Equal("https://repo.radeon.com/rocm/windows/rocm-rel-7.3.0", loaded.RocmBaseUrl);
-            Assert.Equal("2.10.0+rocm7.3.0", loaded.PyTorchVersion);
-            Assert.Equal("https://repo.radeon.com/rocm/windows/rocm-rel-7.3.0/torch-2.10.0+rocm7.3.0-cp312-cp312-win_amd64.whl", loaded.TorchWheelUrl);
+            Assert.Equal("https://download.pytorch.org/whl/rocm6.4", loaded.AmdIndexUrl);
+            Assert.Equal("2.10.0+rocm6.4", loaded.PyTorchVersion);
+            Assert.Equal("torch==2.10.0", loaded.AmdPackageSpec);
         } finally {
             SafeDelete(tempFile);
         }
-    }
-
-    [Fact]
-    public void AppSettings_UpdateFromBaseUrl_GeneratesConsistentUrls() {
-        AppSettings settings = new();
-        settings.UpdateFromBaseUrl("https://repo.radeon.com/rocm/windows/rocm-rel-8.0.0", "3.0.0+rocm8.0.0");
-
-        Assert.Equal("https://repo.radeon.com/rocm/windows/rocm-rel-8.0.0", settings.RocmBaseUrl);
-        Assert.Equal("3.0.0+rocm8.0.0", settings.PyTorchVersion);
-        Assert.Contains("torch-3.0.0+rocm8.0.0-cp312-cp312-win_amd64.whl", settings.TorchWheelUrl);
-        Assert.Contains("torchaudio-3.0.0+rocm8.0.0-cp312-cp312-win_amd64.whl", settings.TorchAudioWheelUrl);
     }
 
     [Fact]
@@ -163,11 +152,11 @@ public sealed class SettingsServiceTests {
         AppSettings settings = new();
 
         // Verify AMD Defaults
-        Assert.Contains("repo.radeon.com", settings.RocmBaseUrl);
-        Assert.Equal("2.9.1+rocm7.2.1", settings.PyTorchVersion);
+        Assert.Equal("https://download.pytorch.org/whl/rocm7.2", settings.AmdIndexUrl);
+        Assert.False(settings.AmdUseCustomWheels);
 
         // Verify NVIDIA Defaults
-        Assert.Equal("https://download.pytorch.org/whl/cu124", settings.NvidiaIndexUrl);
+        Assert.Equal("https://download.pytorch.org/whl/cu128", settings.NvidiaIndexUrl);
         Assert.Equal("torch torchvision torchaudio", settings.NvidiaPackageSpec);
         Assert.False(settings.NvidiaUseCustomWheels);
 
@@ -183,7 +172,7 @@ public sealed class SettingsServiceTests {
         settings.NvidiaIndexUrl = "https://custom-nvidia.com";
         settings.NvidiaUseCustomWheels = true;
         settings.ResetNvidiaToDefault();
-        Assert.Equal("https://download.pytorch.org/whl/cu124", settings.NvidiaIndexUrl);
+        Assert.Equal("https://download.pytorch.org/whl/cu128", settings.NvidiaIndexUrl);
         Assert.False(settings.NvidiaUseCustomWheels);
 
         settings.IntelIndexUrl = "https://custom-intel.com";
@@ -192,9 +181,9 @@ public sealed class SettingsServiceTests {
         Assert.Equal("https://download.pytorch.org/whl/xpu", settings.IntelIndexUrl);
         Assert.False(settings.IntelUseCustomWheels);
 
-        settings.RocmBaseUrl = "https://custom-rocm.com";
+        settings.AmdIndexUrl = "https://custom-rocm.com";
         settings.ResetAmdToDefault();
-        Assert.Equal("https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1", settings.RocmBaseUrl);
+        Assert.Equal("https://download.pytorch.org/whl/rocm7.2", settings.AmdIndexUrl);
     }
 
     [Fact]

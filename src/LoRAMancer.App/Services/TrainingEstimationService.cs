@@ -1,4 +1,3 @@
-using Microsoft.Win32;
 using LoRAMancer.App.Engines;
 using LoRAMancer.App.Models;
 
@@ -223,59 +222,11 @@ public sealed class TrainingEstimationService {
         string? fallbackName = null;
         double fallbackVram = 0.0;
 
-        // 1. Try Windows Display Adapter Registry for true 64-bit qwMemorySize
-        if (OperatingSystem.IsWindows()) {
-            try {
-                using var videoClassKey = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}");
-                if (videoClassKey != null) {
-                    foreach (string subKeyName in videoClassKey.GetSubKeyNames()) {
-                        if (subKeyName.Length != 4) continue;
-                        using var subKey = videoClassKey.OpenSubKey(subKeyName);
-                        if (subKey == null) continue;
-
-                        string desc = subKey.GetValue("DriverDesc")?.ToString() ?? string.Empty;
-                        if (string.IsNullOrWhiteSpace(desc) ||
-                            desc.Contains("Virtual", StringComparison.OrdinalIgnoreCase) ||
-                            desc.Contains("Basic", StringComparison.OrdinalIgnoreCase) ||
-                            desc.Contains("Hyper-V", StringComparison.OrdinalIgnoreCase) ||
-                            desc.Contains("Remote", StringComparison.OrdinalIgnoreCase)) {
-                            continue;
-                        }
-
-                        double detectedGb = 0.0;
-                        object? qwObj = subKey.GetValue("HardwareInformation.qwMemorySize");
-                        if (qwObj is long qwLong && qwLong > 0) {
-                            detectedGb = qwLong / (1024.0 * 1024.0 * 1024.0);
-                        } else if (qwObj is ulong qwUlong && qwUlong > 0) {
-                            detectedGb = qwUlong / (1024.0 * 1024.0 * 1024.0);
-                        } else if (qwObj is byte[] qwBytes && qwBytes.Length >= 8) {
-                            ulong raw = BitConverter.ToUInt64(qwBytes, 0);
-                            if (raw > 0) detectedGb = raw / (1024.0 * 1024.0 * 1024.0);
-                        }
-
-                        if (detectedGb <= 0.0) {
-                            detectedGb = GetKnownGpuVram(desc);
-                        }
-
-                        if (desc.Contains("AMD", StringComparison.OrdinalIgnoreCase) || desc.Contains("Radeon", StringComparison.OrdinalIgnoreCase)) {
-                            if (amdName == null || detectedGb > amdVram) {
-                                amdName = desc;
-                                amdVram = detectedGb;
-                            }
-                        } else if (fallbackName == null || detectedGb > fallbackVram) {
-                            fallbackName = desc;
-                            fallbackVram = detectedGb;
-                        }
-                    }
-                }
-            } catch { }
-        }
-
         if (amdName != null && amdVram >= 4.0) {
             return (amdName, Math.Round(amdVram, 1));
         }
 
-        // 2. Fallback to WMI + Model Heuristic Lookup
+        // Enumerate GPUs via lspci / amdgpu sysfs, with a model-name heuristic when VRAM is unknown
         try {
             foreach (GpuProbe.GpuInfo gpu in GpuProbe.Enumerate()) {
                 string name = gpu.Name;

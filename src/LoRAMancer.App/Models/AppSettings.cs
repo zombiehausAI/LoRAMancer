@@ -1,22 +1,21 @@
 namespace LoRAMancer.App.Models;
 
 public sealed class AppSettings {
-    // AMD ROCm Wheels Configuration (Default: Official AMD Radeon Windows Wheels)
-    public string RocmBaseUrl { get; set; } = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1";
-    public string PyTorchVersion { get; set; } = "2.9.1+rocm7.2.1";
-    public string TorchWheelUrl { get; set; } = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torch-2.9.1+rocm7.2.1-cp312-cp312-win_amd64.whl";
-    public string TorchAudioWheelUrl { get; set; } = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torchaudio-2.9.1+rocm7.2.1-cp312-cp312-win_amd64.whl";
-    public string TorchVisionWheelUrl { get; set; } = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torchvision-0.24.1+rocm7.2.1-cp312-cp312-win_amd64.whl";
+    // The GPU vendor is detected with lspci (see GpuProbe) and the matching official PyTorch wheel index is used.
+    // Indexes: https://download.pytorch.org/whl/<rocmX.Y | cuXXX | xpu | cpu>
 
-    public List<string> RocmSdkWheels { get; set; } = new() {
-        "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm-7.2.1.tar.gz",
-        "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_core-7.2.1-py3-none-win_amd64.whl",
-        "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_devel-7.2.1-py3-none-win_amd64.whl",
-        "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_libraries_custom-7.2.1-py3-none-win_amd64.whl"
-    };
+    // AMD ROCm Configuration (Default: Official PyTorch ROCm index)
+    public const string DefaultRocmVersion = "7.2";
+    public string AmdIndexUrl { get; set; } = $"https://download.pytorch.org/whl/rocm{DefaultRocmVersion}";
+    public string AmdPackageSpec { get; set; } = "torch torchvision torchaudio";
+    public bool AmdUseCustomWheels { get; set; } = false;
+    public string AmdCustomWheelUrls { get; set; } = string.Empty;
 
-    // NVIDIA CUDA Configuration (Default: Official PyTorch CUDA 12.4 index)
-    public string NvidiaIndexUrl { get; set; } = "https://download.pytorch.org/whl/cu124";
+    // Last PyTorch version string seen in the venv (informational, reported to remote clients)
+    public string PyTorchVersion { get; set; } = string.Empty;
+
+    // NVIDIA CUDA Configuration (Default: Official PyTorch CUDA 12.8 index, required by Blackwell GPUs)
+    public string NvidiaIndexUrl { get; set; } = "https://download.pytorch.org/whl/cu128";
     public string NvidiaPackageSpec { get; set; } = "torch torchvision torchaudio";
     public bool NvidiaUseCustomWheels { get; set; } = false;
     public string NvidiaCustomWheelUrls { get; set; } = string.Empty;
@@ -36,7 +35,7 @@ public sealed class AppSettings {
     public string LoraStorageDirectory { get; set; } = string.Empty;
     public string LastSubfolderPath { get; set; } = string.Empty;
     public string LastActiveLibraryId { get; set; } = string.Empty;
-    public string UpdateManifestUrl { get; set; } = "https://raw.githubusercontent.com/loramancer/loramancer/main/installer/version.json";
+    public string UpdateManifestUrl { get; set; } = "https://raw.githubusercontent.com/zombiehausAI/LoRAMancer/main/VERSION";
     public bool AutoCheckUpdatesOnStartup { get; set; } = true;
     public string StartupSection {
         get => string.IsNullOrWhiteSpace(_startupSection) ? "vault" : _startupSection;
@@ -116,36 +115,15 @@ public sealed class AppSettings {
     public string ClientRemoteHostUrl { get; set; } = "http://localhost:8420";
     public string ClientRemoteAccessToken { get; set; } = string.Empty;
 
-    public void UpdateFromBaseUrl(string newBaseUrl, string newTorchVersion, string pythonTag = "cp312-cp312") {
-        if (string.IsNullOrWhiteSpace(newBaseUrl)) {
-            return;
-        }
-
-        string trimmedBase = newBaseUrl.TrimEnd('/');
-        RocmBaseUrl = trimmedBase;
-        PyTorchVersion = newTorchVersion;
-
-        TorchWheelUrl = $"{trimmedBase}/torch-{newTorchVersion}-{pythonTag}-win_amd64.whl";
-        TorchAudioWheelUrl = $"{trimmedBase}/torchaudio-{newTorchVersion}-{pythonTag}-win_amd64.whl";
-        TorchVisionWheelUrl = $"{trimmedBase}/torchvision-0.24.1+{newTorchVersion.Split('+').Last()}-{pythonTag}-win_amd64.whl";
-    }
-
     public void ResetAmdToDefault() {
-        RocmBaseUrl = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1";
-        PyTorchVersion = "2.9.1+rocm7.2.1";
-        TorchWheelUrl = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torch-2.9.1+rocm7.2.1-cp312-cp312-win_amd64.whl";
-        TorchAudioWheelUrl = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torchaudio-2.9.1+rocm7.2.1-cp312-cp312-win_amd64.whl";
-        TorchVisionWheelUrl = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torchvision-0.24.1+rocm7.2.1-cp312-cp312-win_amd64.whl";
-        RocmSdkWheels = new List<string> {
-            "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm-7.2.1.tar.gz",
-            "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_core-7.2.1-py3-none-win_amd64.whl",
-            "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_devel-7.2.1-py3-none-win_amd64.whl",
-            "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_libraries_custom-7.2.1-py3-none-win_amd64.whl"
-        };
+        AmdIndexUrl = $"https://download.pytorch.org/whl/rocm{DefaultRocmVersion}";
+        AmdPackageSpec = "torch torchvision torchaudio";
+        AmdUseCustomWheels = false;
+        AmdCustomWheelUrls = string.Empty;
     }
 
     public void ResetNvidiaToDefault() {
-        NvidiaIndexUrl = "https://download.pytorch.org/whl/cu124";
+        NvidiaIndexUrl = "https://download.pytorch.org/whl/cu128";
         NvidiaPackageSpec = "torch torchvision torchaudio";
         NvidiaUseCustomWheels = false;
         NvidiaCustomWheelUrls = string.Empty;

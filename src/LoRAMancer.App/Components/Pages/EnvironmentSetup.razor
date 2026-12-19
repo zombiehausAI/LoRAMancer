@@ -75,7 +75,7 @@
                     <MudSelect T="HardwareVendor?" Label="Install Profile (Override or Auto)" @bind-Value="_selectedVendor" Dense="true" Variant="Variant.Outlined">
                         <MudSelectItem Value="@((HardwareVendor?)null)">Auto-Detect (@_envInfo.DetectedVendor)</MudSelectItem>
                         <MudSelectItem Value="@((HardwareVendor?)HardwareVendor.Amd)">AMD ROCm (Radeon Wheels)</MudSelectItem>
-                        <MudSelectItem Value="@((HardwareVendor?)HardwareVendor.Nvidia)">NVIDIA (CUDA 12.4 Wheels)</MudSelectItem>
+                        <MudSelectItem Value="@((HardwareVendor?)HardwareVendor.Nvidia)">NVIDIA (CUDA Wheels)</MudSelectItem>
                         <MudSelectItem Value="@((HardwareVendor?)HardwareVendor.Intel)">Intel Arc (XPU Wheels)</MudSelectItem>
                         <MudSelectItem Value="@((HardwareVendor?)HardwareVendor.Cpu)">CPU Fallback</MudSelectItem>
                     </MudSelect>
@@ -93,14 +93,14 @@
                 </CardHeaderAvatar>
                 <CardHeaderContent>
                     <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">ComfyUI Script Ingestion</MudText>
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">Parse runner script to inherit environment and wheel configuration</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Reuse your ComfyUI checkout and Python environment</MudText>
                 </CardHeaderContent>
             </MudCardHeader>
             <MudCardContent>
                 <div class="mb-3">
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">Select your existing ComfyUI startup script:</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Select your existing ComfyUI setup script (e.g. comfyui.sh) or ~/.config/comfyui/config:</MudText>
                     <div class="d-flex align-center gap-2 mt-1">
-                        <MudTextField @bind-Value="_scriptPath" Placeholder="Select a .ps1 or .bat script..." Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="true" />
+                        <MudTextField @bind-Value="_scriptPath" Placeholder="Select comfyui.sh or its config file..." Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="true" />
                         <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small" OnClick="BrowseScriptAsync">Browse...</MudButton>
                     </div>
                 </div>
@@ -127,7 +127,7 @@
         </CardHeaderAvatar>
         <CardHeaderContent>
             <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">Environment Maintenance & Package Manager</MudText>
-            <MudText Typo="Typo.caption" Color="Color.Secondary">Upgrade pip, switch/downgrade PyTorch versions, or repair ROCm Windows driver patches</MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">Upgrade pip, switch/downgrade PyTorch versions, or re-apply ai-toolkit source fixes</MudText>
         </CardHeaderContent>
     </MudCardHeader>
     <MudCardContent>
@@ -158,9 +158,9 @@
             <!-- ROCm Patch Re-apply -->
             <MudItem xs="12" md="4">
                 <MudCard Elevation="0" Style="background-color: #11111b; border: 1px solid #313244; padding: 12px; border-radius: 8px;">
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">ROCm Windows Driver Stubs</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">AI-Toolkit Source Fixes</MudText>
                     <div class="d-flex align-center justify-space-between mt-1">
-                        <div style="font-size: 0.8rem; color: #cdd6f4;">rocm_sdk patch</div>
+                        <div style="font-size: 0.8rem; color: #cdd6f4;">LoRA null-guard patches</div>
                         <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Small" Disabled="_isMaintenanceBusy" OnClick="ReapplyPatchAsync">
                             Reapply Patch
                         </MudButton>
@@ -171,9 +171,10 @@
             <!-- Switch / Downgrade PyTorch Controls -->
             <MudItem xs="12" md="5">
                 <MudSelect T="string" Label="PyTorch Target Version / Distribution" @bind-Value="_selectedTorchPreset" Dense="true" Variant="Variant.Outlined">
-                    <MudSelectItem Value="@("AMD ROCm 7.2.1")">AMD ROCm 7.2.1 (Default)</MudSelectItem>
-                    <MudSelectItem Value="@("NVIDIA CUDA 12.4")">NVIDIA CUDA 12.4 (Latest Stable)</MudSelectItem>
-                    <MudSelectItem Value="@("NVIDIA CUDA 12.1")">NVIDIA CUDA 12.1 (Legacy Stable)</MudSelectItem>
+                    <MudSelectItem Value="@("AMD ROCm 7.2")">AMD ROCm 7.2 (Default)</MudSelectItem>
+                    <MudSelectItem Value="@("AMD ROCm 6.4")">AMD ROCm 6.4 (Older GPUs)</MudSelectItem>
+                    <MudSelectItem Value="@("NVIDIA CUDA 12.8")">NVIDIA CUDA 12.8 (Default; required for RTX 50)</MudSelectItem>
+                    <MudSelectItem Value="@("NVIDIA CUDA 12.6")">NVIDIA CUDA 12.6 (Older drivers)</MudSelectItem>
                     <MudSelectItem Value="@("Intel XPU")">Intel Arc / XPU</MudSelectItem>
                     <MudSelectItem Value="@("CPU (No GPU)")">CPU-Only</MudSelectItem>
                     <MudSelectItem Value="@("Custom")">Custom Wheel URL or Package Spec</MudSelectItem>
@@ -229,7 +230,7 @@
     private readonly List<string> _provisioningLogs = new();
 
     private HardwareVendor? _selectedVendor;
-    private string _selectedTorchPreset = "AMD ROCm 7.2.1";
+    private string _selectedTorchPreset = "AMD ROCm 7.2";
     private string _customTorchInput = string.Empty;
 
     protected override async Task OnInitializedAsync() {
@@ -310,9 +311,10 @@
         string targetDir = AiToolkitSetupService.GetApplicationRoot();
 
         (string pkgSpec, string? indexUrl) = _selectedTorchPreset switch {
-            "AMD ROCm 7.2.1" => (string.Join(" ", Provisioner.CurrentPyTorchWheels.Select(w => $"\"{w}\"")), null),
-            "NVIDIA CUDA 12.4" => ("torch torchvision torchaudio", "https://download.pytorch.org/whl/cu124"),
-            "NVIDIA CUDA 12.1" => ("torch torchvision torchaudio", "https://download.pytorch.org/whl/cu121"),
+            "AMD ROCm 7.2" => ("torch torchvision torchaudio", "https://download.pytorch.org/whl/rocm7.2"),
+            "AMD ROCm 6.4" => ("torch torchvision torchaudio", "https://download.pytorch.org/whl/rocm6.4"),
+            "NVIDIA CUDA 12.8" => ("torch torchvision torchaudio", "https://download.pytorch.org/whl/cu128"),
+            "NVIDIA CUDA 12.6" => ("torch torchvision torchaudio", "https://download.pytorch.org/whl/cu126"),
             "Intel XPU" => ("torch torchvision torchaudio", "https://download.pytorch.org/whl/xpu"),
             "CPU (No GPU)" => ("torch torchvision torchaudio", "https://download.pytorch.org/whl/cpu"),
             _ => (string.IsNullOrWhiteSpace(_customTorchInput) ? "torch torchvision" : _customTorchInput, null)
@@ -338,13 +340,12 @@
     }
 
     private async Task ReapplyPatchAsync() {
-        string targetDir = Directory.GetCurrentDirectory();
-        string venvPath = Path.Combine(targetDir, ".venv");
-        _provisioningLogs.Add("[Maintenance] Re-evaluating ROCm SDK Windows driver stubs...");
-        AmdVenvProvisioner.PatchRocmSdkDistInfo(venvPath, line => {
+        string venvPath = Path.Combine(AiToolkitSetupService.GetApplicationRoot(), ".venv");
+        _provisioningLogs.Add("[Maintenance] Re-applying ai-toolkit source fixes...");
+        AmdVenvProvisioner.PatchAiToolkitSources(venvPath, line => {
             _provisioningLogs.Add(line);
         });
-        Snackbar.Add("ROCm SDK patch checked!", Severity.Info);
+        Snackbar.Add("ai-toolkit source fixes checked!", Severity.Info);
         await Task.CompletedTask;
     }
 
@@ -355,12 +356,10 @@
         _ => Color.Warning
     };
 
-    private static string GetTargetWheelsLabel(HardwareVendor vendor) => vendor switch {
-        HardwareVendor.Amd => "AMD ROCm 7.2.1 Wheels (repo.radeon.com)",
-        HardwareVendor.Nvidia => "NVIDIA CUDA 12.4 Wheels (PyTorch cu124)",
-        HardwareVendor.Intel => "Intel Arc XPU Wheels (PyTorch xpu)",
-        _ => "CPU-Optimized Wheels (PyTorch cpu)"
-    };
+    private string GetTargetWheelsLabel(HardwareVendor vendor) {
+        AmdVenvProvisioner.TorchInstallPlan plan = Provisioner.GetTorchPlan(vendor);
+        return string.IsNullOrWhiteSpace(plan.CustomWheels) ? $"{plan.Label} - {plan.IndexUrl}" : $"{plan.Label} - custom wheels";
+    }
 
     private static string _stringOrFallback(string? val, string fallback) {
         return string.IsNullOrWhiteSpace(val) ? fallback : val;

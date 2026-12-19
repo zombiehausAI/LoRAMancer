@@ -18,7 +18,7 @@ public static class GpuProbe {
             double vram = 0;
             if (Regex.IsMatch(name, "NVIDIA", RegexOptions.IgnoreCase) && nvidiaVram.Count > 0) {
                 vram = nvidiaVram.Dequeue();
-            } else if (Regex.IsMatch(name, "AMD|ATI|Radeon", RegexOptions.IgnoreCase) && amdVram.Count > 0) {
+            } else if (Regex.IsMatch(name, @"\bAMD\b|\bATI\b|Radeon", RegexOptions.IgnoreCase) && amdVram.Count > 0) {
                 vram = amdVram.Dequeue();
             }
 

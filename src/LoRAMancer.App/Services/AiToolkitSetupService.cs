@@ -454,8 +454,7 @@ public sealed class AiToolkitSetupService {
                 cancellationToken
             );
 
-            // Patch torchao distributed_utils for Windows ROCm (so both torchao and diffusers work)
-            AmdVenvProvisioner.PatchTorchaoDistributedUtils(effectiveVenv, onProgress);
+            AmdVenvProvisioner.PatchAiToolkitSources(effectiveVenv, onProgress);
         }
 
         string updatedCommit = await GetCurrentCommitAsync(cancellationToken);
@@ -586,8 +585,7 @@ public sealed class AiToolkitSetupService {
                 onProgress?.Invoke("[AI-Toolkit] Note: Pip reported warnings during dependency resolution, validating run.py...");
             }
 
-            // Patch torchao distributed_utils for Windows ROCm (so both torchao and diffusers work)
-            AmdVenvProvisioner.PatchTorchaoDistributedUtils(effectiveVenv, onProgress);
+            AmdVenvProvisioner.PatchAiToolkitSources(effectiveVenv, onProgress);
         }
 
         if (IsInstalled()) {

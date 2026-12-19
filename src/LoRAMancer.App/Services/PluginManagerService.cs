@@ -464,14 +464,11 @@ public sealed class PluginManagerService : IDisposable {
                         break;
                     case HardwareVendor.Amd:
                     default:
-                        string wheelsArg = string.Join(" ", _provisioner.CurrentPyTorchWheels.Select(w => $"\"{w}\""));
-                        await _processRunner.RunAsync(
+                        await _provisioner.InstallTorchAsync(
                             pythonExe,
-                            $"-m pip install --no-cache-dir --no-deps {wheelsArg}",
                             plugin.DirectoryPath,
-                            null,
-                            line => onProgress?.Invoke($"[torch-amd] {line}"),
-                            _ => { },
+                            HardwareVendor.Amd,
+                            line => onProgress?.Invoke(line),
                             cancellationToken
                         );
                         break;
