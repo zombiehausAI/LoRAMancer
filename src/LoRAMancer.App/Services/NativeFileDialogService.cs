@@ -1,123 +1,72 @@
-using Windows.Storage.Pickers;
-using WinRT.Interop;
+using System.Diagnostics;
 
 namespace LoRAMancer.App.Services;
 
+/// <summary>
+/// Native file/folder pickers on Linux via zenity (GTK) or kdialog (KDE).
+/// Returns null / empty when the user cancels or no dialog tool is installed.
+/// </summary>
 public sealed class NativeFileDialogService {
-    public async Task<string?> PickSafeTensorsFileAsync() {
-        try {
-            FilePickerFileType customFileType = new(new Dictionary<DevicePlatform, IEnumerable<string>> {
-                { DevicePlatform.WinUI, new[] { ".safetensors", ".ckpt", ".pt" } }
-            });
+    public Task<string?> PickSafeTensorsFileAsync() =>
+        PickFileAsync("Select Donor LoRA (.safetensors)", "LoRA / checkpoint", "*.safetensors *.ckpt *.pt");
 
-            PickOptions options = new() {
-                PickerTitle = "Select Donor LoRA (.safetensors)",
-                FileTypes = customFileType
-            };
+    public async Task<IReadOnlyList<string>> PickMultipleSafeTensorsFilesAsync() =>
+        await PickFilesAsync("Select LoRA Files (.safetensors)", "LoRA", "*.safetensors");
 
-            FileResult? result = await FilePicker.Default.PickAsync(options);
-            return result?.FullPath;
-        } catch (Exception ex) {
-            System.Diagnostics.Debug.WriteLine($"[NativeFileDialogService] PickSafeTensorsFileAsync error: {ex.Message}");
-            return null;
-        }
+    public Task<string?> PickFolderAsync(string title = "Select Directory") => RunAsync(
+        zenity: ["--file-selection", "--directory", $"--title={title}"],
+        kdialog: ["--getexistingdirectory", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "--title", title]);
+
+    public Task<string?> PickScriptFileAsync() =>
+        PickFileAsync("Select ComfyUI Startup Script", "Scripts", "*.sh *.py");
+
+    public Task<string?> PickZipFileAsync(string title = "Select Dataset ZIP Archive") =>
+        PickFileAsync(title, "ZIP archive", "*.zip");
+
+    public Task<string?> PickFileAsync(string title, string filterName, string patterns) => RunAsync(
+        zenity: ["--file-selection", $"--title={title}", $"--file-filter={filterName} | {patterns}", "--file-filter=All files | *"],
+        kdialog: ["--getopenfilename", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), $"{patterns}|{filterName}", "--title", title]);
+
+    private async Task<IReadOnlyList<string>> PickFilesAsync(string title, string filterName, string patterns) {
+        string? result = await RunAsync(
+            zenity: ["--file-selection", "--multiple", "--separator=\n", $"--title={title}", $"--file-filter={filterName} | {patterns}", "--file-filter=All files | *"],
+            kdialog: ["--getopenfilename", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), $"{patterns}|{filterName}", "--multiple", "--separate-output", "--title", title]);
+        return string.IsNullOrWhiteSpace(result)
+            ? Array.Empty<string>()
+            : result.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 
-    public async Task<IReadOnlyList<string>> PickMultipleSafeTensorsFilesAsync() {
-        try {
-            FilePickerFileType customFileType = new(new Dictionary<DevicePlatform, IEnumerable<string>> {
-                { DevicePlatform.WinUI, new[] { ".safetensors" } }
-            });
+    private static async Task<string?> RunAsync(string[] zenity, string[] kdialog) {
+        // Prefer the tool matching the desktop, fall back to the other.
+        bool kde = string.Equals(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"), "KDE", StringComparison.OrdinalIgnoreCase);
+        (string, string[])[] order = kde
+            ? [("kdialog", kdialog), ("zenity", zenity)]
+            : [("zenity", zenity), ("kdialog", kdialog)];
 
-            PickOptions options = new() {
-                PickerTitle = "Select LoRA Files (.safetensors)",
-                FileTypes = customFileType
-            };
-
-            var results = await FilePicker.Default.PickMultipleAsync(options);
-            if (results == null) {
-                return Array.Empty<string>();
-            }
-
-            return results.Where(r => r != null).Select(r => r!.FullPath).ToList();
-        } catch (Exception ex) {
-            System.Diagnostics.Debug.WriteLine($"[NativeFileDialogService] PickMultipleSafeTensorsFilesAsync error: {ex.Message}");
-            return Array.Empty<string>();
-        }
-    }
-
-    public async Task<string?> PickFolderAsync(string title = "Select Directory") {
-        try {
-            FolderPicker folderPicker = new();
-            folderPicker.SuggestedStartLocation = PickerLocationId.ComputerFolder;
-            folderPicker.FileTypeFilter.Add("*");
-
-            IntPtr hwnd = GetActiveWindowHandle();
-            if (hwnd != IntPtr.Zero) {
-                InitializeWithWindow.Initialize(folderPicker, hwnd);
-            }
-
-            Windows.Storage.StorageFolder? folder = await folderPicker.PickSingleFolderAsync();
-            return folder?.Path;
-        } catch (Exception ex) {
-            System.Diagnostics.Debug.WriteLine($"[NativeFileDialogService] PickFolderAsync error (remote/server session): {ex.Message}");
-            return null;
-        }
-    }
-
-    public async Task<string?> PickScriptFileAsync() {
-        try {
-            FilePickerFileType customFileType = new(new Dictionary<DevicePlatform, IEnumerable<string>> {
-                { DevicePlatform.WinUI, new[] { ".ps1", ".bat", ".cmd", ".py" } }
-            });
-
-            PickOptions options = new() {
-                PickerTitle = "Select ComfyUI Startup Script (.ps1/.bat)",
-                FileTypes = customFileType
-            };
-
-            FileResult? result = await FilePicker.Default.PickAsync(options);
-            return result?.FullPath;
-        } catch (Exception ex) {
-            System.Diagnostics.Debug.WriteLine($"[NativeFileDialogService] PickScriptFileAsync error: {ex.Message}");
-            return null;
-        }
-    }
-
-    public async Task<string?> PickZipFileAsync(string title = "Select Dataset ZIP Archive") {
-        try {
-            FilePickerFileType customFileType = new(new Dictionary<DevicePlatform, IEnumerable<string>> {
-                { DevicePlatform.WinUI, new[] { ".zip" } }
-            });
-
-            PickOptions options = new() {
-                PickerTitle = title,
-                FileTypes = customFileType
-            };
-
-            FileResult? result = await FilePicker.Default.PickAsync(options);
-            return result?.FullPath;
-        } catch (Exception ex) {
-            System.Diagnostics.Debug.WriteLine($"[NativeFileDialogService] PickZipFileAsync error: {ex.Message}");
-            return null;
-        }
-    }
-
-    private static IntPtr GetActiveWindowHandle() {
-        try {
-            var window = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault();
-            if (window?.Handler?.PlatformView is Microsoft.UI.Xaml.Window winUIWindow) {
-                IntPtr hwnd = WindowNative.GetWindowHandle(winUIWindow);
-                if (hwnd != IntPtr.Zero) {
-                    return hwnd;
+        foreach ((string exe, string[] args) in order) {
+            try {
+                ProcessStartInfo psi = new(exe) { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+                foreach (string a in args) {
+                    psi.ArgumentList.Add(a);
                 }
-            }
-        } catch { }
 
-        try {
-            return System.Diagnostics.Process.GetCurrentProcess().MainWindowHandle;
-        } catch {
-            return IntPtr.Zero;
+                using Process? p = Process.Start(psi);
+                if (p is null) {
+                    continue;
+                }
+
+                string output = (await p.StandardOutput.ReadToEndAsync()).Trim();
+                await p.WaitForExitAsync();
+                return p.ExitCode == 0 && output.Length > 0 ? output : null;
+            } catch (System.ComponentModel.Win32Exception) {
+                // not installed, try next
+            } catch (Exception ex) {
+                Debug.WriteLine($"[NativeFileDialogService] {exe} failed: {ex.Message}");
+                return null;
+            }
         }
+
+        Debug.WriteLine("[NativeFileDialogService] Neither zenity nor kdialog is installed.");
+        return null;
     }
 }

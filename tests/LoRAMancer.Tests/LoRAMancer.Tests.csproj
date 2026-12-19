@@ -1,11 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
-        <SkipMicrosoftMauiResizetizer>true</SkipMicrosoftMauiResizetizer>
         <NoWarn>$(NoWarn);NU1903</NoWarn>
     </PropertyGroup>
 
@@ -22,7 +21,7 @@
 
     <ItemGroup>
         <PackageReference Include="YamlDotNet" Version="16.3.0" />
-        <PackageReference Include="System.Management" Version="10.0.12" />
+        <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
         <PackageReference Include="MudBlazor" Version="8.2.0" />
         <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.2" />
         <PackageReference Include="Npgsql" Version="10.0.3" />
@@ -62,6 +61,8 @@
         <Compile Include="..\..\src\LoRAMancer.App\Services\TrainingRunnerService.cs" Link="Services\%(Filename)%(Extension)" />
         <Compile Include="..\..\src\LoRAMancer.App\Services\MediaMetadataExtractor.cs" Link="Services\%(Filename)%(Extension)" />
         <Compile Include="..\..\src\LoRAMancer.App\Services\PostForgeShowcaseService.cs" Link="Services\%(Filename)%(Extension)" />
+        <Compile Include="..\..\src\LoRAMancer.App\Services\ImageThumbnailer.cs" Link="Services\%(Filename)%(Extension)" />
+        <Compile Include="..\..\src\LoRAMancer.App\Services\GpuProbe.cs" Link="Services\%(Filename)%(Extension)" />
         <Compile Include="..\..\src\LoRAMancer.App\Services\ShowcaseThumbnailService.cs" Link="Services\%(Filename)%(Extension)" />
         <Compile Include="..\..\src\LoRAMancer.App\Services\ZombiehausPromptService.cs" Link="Services\%(Filename)%(Extension)" />
         <Compile Include="..\..\src\LoRAMancer.App\Services\TrainingRecipeService.cs" Link="Services\%(Filename)%(Extension)" />

@@ -93,66 +93,18 @@ public sealed class ShowcaseThumbnailService {
     }
 
     private async Task<bool> GenerateImageThumbnailAsync(string sourcePath, string destJpgPath, CancellationToken token) {
-        // Attempt 1: Native Windows.Graphics.Imaging downscaling
+        // Attempt 1: in-process ImageSharp downscaling
         try {
             await using FileStream stream = new(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
             if (stream.Length == 0) {
                 return false;
             }
 
-            using var randomAccessStream = System.IO.WindowsRuntimeStreamExtensions.AsRandomAccessStream(stream);
-            var decoder = await Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(randomAccessStream);
-
-            uint origW = decoder.PixelWidth;
-            uint origH = decoder.PixelHeight;
-            const uint maxDim = 380;
-            uint targetW = origW;
-            uint targetH = origH;
-
-            if (origW > maxDim || origH > maxDim) {
-                if (origW >= origH) {
-                    targetH = Math.Max(1, (uint)Math.Round((double)origH * maxDim / origW));
-                    targetW = maxDim;
-                } else {
-                    targetW = Math.Max(1, (uint)Math.Round((double)origW * maxDim / origH));
-                    targetH = maxDim;
-                }
-            }
-
-            var transform = new Windows.Graphics.Imaging.BitmapTransform {
-                ScaledWidth = targetW,
-                ScaledHeight = targetH,
-                InterpolationMode = Windows.Graphics.Imaging.BitmapInterpolationMode.Fant
-            };
-
-            var pixelData = await decoder.GetPixelDataAsync(
-                Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,
-                Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,
-                transform,
-                Windows.Graphics.Imaging.ExifOrientationMode.RespectExifOrientation,
-                Windows.Graphics.Imaging.ColorManagementMode.ColorManageToSRgb
-            );
-
-            byte[] pixels = pixelData.DetachPixelData();
-
-            await using FileStream outStream = new(destJpgPath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true);
-            using var outRandomAccessStream = System.IO.WindowsRuntimeStreamExtensions.AsRandomAccessStream(outStream);
-            var encoder = await Windows.Graphics.Imaging.BitmapEncoder.CreateAsync(Windows.Graphics.Imaging.BitmapEncoder.JpegEncoderId, outRandomAccessStream);
-
-            encoder.SetPixelData(
-                Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,
-                Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,
-                targetW,
-                targetH,
-                96,
-                96,
-                pixels
-            );
-
-            await encoder.FlushAsync();
+            byte[] jpeg = await ImageThumbnailer.CreateJpegThumbnailAsync(stream, 380, token);
+            await File.WriteAllBytesAsync(destJpgPath, jpeg, token);
             return true;
         } catch {
-            // Fall back to FFmpeg if native decoder failed on atypical format
+            // Fall back to FFmpeg if the decoder failed on an atypical format
         }
 
         // Attempt 2: FFmpeg fallback for complex or unusual image formats

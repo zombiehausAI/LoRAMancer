@@ -1,6 +1,7 @@
 @using LoRAMancer.App.Models
 @using LoRAMancer.App.Services
 @inject ISnackbar Snackbar
+@inject ClipboardService ClipboardService
 @inject PostForgeShowcaseService ShowcaseService
 @inject ShowcaseThumbnailService ThumbnailService
 @inject NavigationManager Navigation
@@ -327,7 +328,7 @@
             Snackbar.Add(successMessage, Severity.Success);
         } catch {
             try {
-                await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(text);
+                await ClipboardService.SetTextAsync(text);
                 Snackbar.Add(successMessage, Severity.Success);
             } catch {
                 Snackbar.Add("Could not write to clipboard.", Severity.Warning);

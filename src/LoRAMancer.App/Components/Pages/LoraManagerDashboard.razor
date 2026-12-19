@@ -2151,59 +2151,9 @@
             return $"data:{mime};base64,{Convert.ToBase64String(bytes)}";
         }
 
-        // For larger images (1.5MB - 80MB), downscale using Windows.Graphics.Imaging to avoid IPC limits
+        // For larger images (1.5MB - 80MB), downscale downscale to avoid IPC limits
         try {
-            using var randomAccessStream = System.IO.WindowsRuntimeStreamExtensions.AsRandomAccessStream(stream);
-            var decoder = await Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(randomAccessStream);
-
-            uint origW = decoder.PixelWidth;
-            uint origH = decoder.PixelHeight;
-            const uint maxDim = 400;
-            uint targetW = origW;
-            uint targetH = origH;
-
-            if (origW > maxDim || origH > maxDim) {
-                if (origW >= origH) {
-                    targetH = Math.Max(1, (uint)Math.Round((double)origH * maxDim / origW));
-                    targetW = maxDim;
-                } else {
-                    targetW = Math.Max(1, (uint)Math.Round((double)origW * maxDim / origH));
-                    targetH = maxDim;
-                }
-            }
-
-            var transform = new Windows.Graphics.Imaging.BitmapTransform {
-                ScaledWidth = targetW,
-                ScaledHeight = targetH,
-                InterpolationMode = Windows.Graphics.Imaging.BitmapInterpolationMode.Linear
-            };
-
-            var pixelData = await decoder.GetPixelDataAsync(
-                Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,
-                Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,
-                transform,
-                Windows.Graphics.Imaging.ExifOrientationMode.RespectExifOrientation,
-                Windows.Graphics.Imaging.ColorManagementMode.ColorManageToSRgb
-            );
-
-            byte[] pixels = pixelData.DetachPixelData();
-            using var outStream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
-            var encoder = await Windows.Graphics.Imaging.BitmapEncoder.CreateAsync(Windows.Graphics.Imaging.BitmapEncoder.JpegEncoderId, outStream);
-            encoder.SetPixelData(
-                Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,
-                Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,
-                targetW,
-                targetH,
-                96,
-                96,
-                pixels
-            );
-            await encoder.FlushAsync();
-
-            using MemoryStream ms = new();
-            outStream.Seek(0);
-            await System.IO.WindowsRuntimeStreamExtensions.AsStreamForRead(outStream).CopyToAsync(ms, token);
-            byte[] thumbBytes = ms.ToArray();
+            byte[] thumbBytes = await ImageThumbnailer.CreateJpegThumbnailAsync(stream, 400, token);
             return $"data:image/jpeg;base64,{Convert.ToBase64String(thumbBytes)}";
         } catch {
             return string.Empty;

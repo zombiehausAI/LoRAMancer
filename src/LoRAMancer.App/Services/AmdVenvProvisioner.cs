@@ -1,4 +1,3 @@
-using System.Management;
 using System.Text.RegularExpressions;
 using LoRAMancer.App.Engines;
 using LoRAMancer.App.Models;
@@ -62,9 +61,8 @@ public sealed class AmdVenvProvisioner {
         string? intelName = null;
 
         try {
-            using ManagementObjectSearcher searcher = new("SELECT Name FROM Win32_VideoController");
-            foreach (ManagementObject mo in searcher.Get()) {
-                string name = mo["Name"]?.ToString() ?? string.Empty;
+            foreach (GpuProbe.GpuInfo gpu in GpuProbe.Enumerate()) {
+                string name = gpu.Name;
                 if (string.IsNullOrWhiteSpace(name) || name.Contains("Virtual", StringComparison.OrdinalIgnoreCase) || name.Contains("Basic", StringComparison.OrdinalIgnoreCase)) {
                     continue;
                 }

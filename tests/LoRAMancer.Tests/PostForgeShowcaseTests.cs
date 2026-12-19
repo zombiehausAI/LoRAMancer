@@ -400,16 +400,14 @@ public sealed class PostForgeShowcaseTests {
             var settings = new SettingsService(httpClient: null, customSettingsPath: Path.Combine(tempRoot, "settings.json"));
             var thumbService = new ShowcaseThumbnailService(settings);
 
-            // Create a small valid 1x1 PNG image
+            // Create a small valid PNG image
             string sampleImage = Path.Combine(tempRoot, "test_render.png");
-            byte[] minimalPng = new byte[] {
-                0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-                0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-                0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53, 0xDE, 0x00, 0x00, 0x00,
-                0x0C, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0xF8, 0xCF, 0xC0, 0x00,
-                0x00, 0x03, 0x01, 0x01, 0x00, 0x18, 0xDD, 0x8D, 0xB0, 0x00, 0x00, 0x00,
-                0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
-            };
+            byte[] minimalPng;
+            using (var img = new SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.Rgb24>(8, 8))
+            using (var pngStream = new MemoryStream()) {
+                SixLabors.ImageSharp.ImageExtensions.SaveAsPng(img, pngStream);
+                minimalPng = pngStream.ToArray();
+            }
             await File.WriteAllBytesAsync(sampleImage, minimalPng);
 
             var item = new ShowcaseMediaItem {

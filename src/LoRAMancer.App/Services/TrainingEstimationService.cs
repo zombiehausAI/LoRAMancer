@@ -1,4 +1,3 @@
-using System.Management;
 using Microsoft.Win32;
 using LoRAMancer.App.Engines;
 using LoRAMancer.App.Models;
@@ -278,9 +277,8 @@ public sealed class TrainingEstimationService {
 
         // 2. Fallback to WMI + Model Heuristic Lookup
         try {
-            using ManagementObjectSearcher searcher = new("SELECT Name, AdapterRAM FROM Win32_VideoController");
-            foreach (ManagementObject mo in searcher.Get()) {
-                string name = mo["Name"]?.ToString() ?? string.Empty;
+            foreach (GpuProbe.GpuInfo gpu in GpuProbe.Enumerate()) {
+                string name = gpu.Name;
                 if (string.IsNullOrWhiteSpace(name) ||
                     name.Contains("Virtual", StringComparison.OrdinalIgnoreCase) ||
                     name.Contains("Basic", StringComparison.OrdinalIgnoreCase) ||
@@ -289,10 +287,7 @@ public sealed class TrainingEstimationService {
                     continue;
                 }
 
-                double vramGb = 0.0;
-                if (mo["AdapterRAM"] != null && double.TryParse(mo["AdapterRAM"].ToString(), out double ramBytes) && ramBytes > 0) {
-                    vramGb = ramBytes / (1024.0 * 1024.0 * 1024.0);
-                }
+                double vramGb = gpu.VramGb;
 
                 if (vramGb <= 4.0 || vramGb > 128.0) {
                     vramGb = GetKnownGpuVram(name);

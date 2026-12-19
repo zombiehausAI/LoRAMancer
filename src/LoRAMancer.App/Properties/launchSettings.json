@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "Windows Machine": {
+    "LoRAMancer": {
       "commandName": "Project",
       "nativeDebugging": false
     }

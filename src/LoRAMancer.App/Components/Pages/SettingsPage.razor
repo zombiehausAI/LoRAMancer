@@ -2,6 +2,7 @@
 @implements IDisposable
 @inject HttpClient Http
 @inject SettingsService Settings
+@inject ClipboardService ClipboardService
 @inject HuggingFaceService HfService
 @inject AiToolkitSetupService ToolkitSetup
 @inject NativeFileDialogService FileDialogService
@@ -790,9 +791,6 @@
                     <MudSwitch @bind-Value="_settings.AutoCheckUpdatesOnStartup" Label="Check for updates automatically on application startup" Color="Color.Primary" />
                 </MudItem>
 
-                <MudItem xs="12">
-                    <MudSwitch @bind-Value="_settings.MinimizeToTrayOnClose" Label="Run in system tray on close (keep application active in background notification area)" Color="Color.Primary" />
-                </MudItem>
             </MudGrid>
         </div>
     </MudTabPanel>
@@ -1694,7 +1692,7 @@
 
     private async Task CopyTokenAsync(string token) {
         if (!string.IsNullOrWhiteSpace(token)) {
-            await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(token);
+            await ClipboardService.SetTextAsync(token);
             Snackbar.Add("Auth token copied to clipboard!", Severity.Success);
         }
     }
@@ -1743,15 +1741,9 @@
 
     private async Task ImportThemeFromFileAsync() {
         try {
-            FilePickerFileType jsonType = new(new Dictionary<DevicePlatform, IEnumerable<string>> {
-                { DevicePlatform.WinUI, new[] { ".json" } }
-            });
-            var result = await FilePicker.Default.PickAsync(new PickOptions {
-                PickerTitle = "Select Theme JSON file",
-                FileTypes = jsonType
-            });
-            if (result != null) {
-                string json = await File.ReadAllTextAsync(result.FullPath);
+            string? jsonPath = await FileDialogService.PickFileAsync("Select Theme JSON file", "JSON", "*.json");
+            if (jsonPath != null) {
+                string json = await File.ReadAllTextAsync(jsonPath);
                 if (ThemeManager.ImportTheme(json, out var imported, out var err)) {
                     _settings.ThemePreset = imported!.Id;
                     _showImportThemeModal = false;
@@ -1788,7 +1780,7 @@
 
     private async Task ExportTheme(string themeId) {
         string json = ThemeManager.ExportTheme(themeId);
-        await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(json);
+        await ClipboardService.SetTextAsync(json);
         Snackbar.Add($"Theme JSON copied to clipboard!", Severity.Success);
     }
 
@@ -2165,7 +2157,7 @@
 
     private async Task CopyUrlToClipboard(string url) {
         if (!string.IsNullOrWhiteSpace(url)) {
-            await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(url);
+            await ClipboardService.SetTextAsync(url);
             Snackbar.Add("Connect URL copied to clipboard!", Severity.Success);
         }
     }
@@ -2479,19 +2471,12 @@
 
     private async Task SelectAndAnalyzeImportDatabaseAsync() {
         try {
-            var customFileType = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>> {
-                { DevicePlatform.WinUI, new[] { ".db", ".sqlite", ".sqlite3" } }
-            });
-            var result = await FilePicker.Default.PickAsync(new PickOptions {
-                PickerTitle = "Select LoRAMancer Database (.db)",
-                FileTypes = customFileType
-            });
-
-            if (result == null || string.IsNullOrWhiteSpace(result.FullPath)) {
+            string? dbPath = await FileDialogService.PickFileAsync("Select LoRAMancer Database (.db)", "SQLite database", "*.db *.sqlite *.sqlite3");
+            if (string.IsNullOrWhiteSpace(dbPath)) {
                 return;
             }
 
-            _importFilePath = result.FullPath;
+            _importFilePath = dbPath;
             _importAnalysis = await DatabaseService.AnalyzeDatabaseForImportAsync(_importFilePath);
 
             if (!_importAnalysis.IsValid) {
