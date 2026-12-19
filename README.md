@@ -1,3 +1,6 @@
+> [!WARNING]
+> **Legacy Windows branch - unsupported.** Active development has moved to Linux on the `main` branch. This branch is a frozen snapshot of the last tested Windows build (tag `windows-last-tested`, v1.1.x). It is no longer tested and gets only occasional, best-effort fixes. CI does not build or release from this branch.
+
 # LoRAMancer 🪄
 
 [![Release Build](https://github.com/dworden42/LoRAMancer/actions/workflows/release.yml/badge.svg)](https://github.com/dworden42/LoRAMancer/actions/workflows/release.yml)
