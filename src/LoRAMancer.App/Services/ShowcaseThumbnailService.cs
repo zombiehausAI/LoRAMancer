@@ -93,7 +93,7 @@ public sealed class ShowcaseThumbnailService {
     }
 
     private async Task<bool> GenerateImageThumbnailAsync(string sourcePath, string destJpgPath, CancellationToken token) {
-        // Attempt 1: in-process ImageSharp downscaling
+        // Attempt 1: in-process SkiaSharp downscaling
         try {
             await using FileStream stream = new(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
             if (stream.Length == 0) {
