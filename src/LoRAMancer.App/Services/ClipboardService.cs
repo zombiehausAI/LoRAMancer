@@ -4,7 +4,7 @@ namespace LoRAMancer.App.Services;
 
 /// <summary>Copies text to the system clipboard on Linux (Wayland via wl-copy, X11 via xclip/xsel).</summary>
 public sealed class ClipboardService {
-    public async Task SetTextAsync(string text) {
+    public async Task<bool> SetTextAsync(string text) {
         (string, string)[] candidates = [
             ("wl-copy", ""),
             ("xclip", "-selection clipboard"),
@@ -25,12 +25,13 @@ public sealed class ClipboardService {
                 await p.StandardInput.WriteAsync(text);
                 p.StandardInput.Close();
                 // wl-copy/xclip may stay alive to serve the selection; do not wait for exit.
-                return;
+                return true;
             } catch (System.ComponentModel.Win32Exception) {
                 // tool not installed, try next
             }
         }
 
-        throw new InvalidOperationException("No clipboard tool found. Install wl-clipboard (Wayland) or xclip/xsel (X11).");
+        System.Diagnostics.Debug.WriteLine("No clipboard tool found. Install wl-clipboard (Wayland) or xclip/xsel (X11).");
+        return false;
     }
 }

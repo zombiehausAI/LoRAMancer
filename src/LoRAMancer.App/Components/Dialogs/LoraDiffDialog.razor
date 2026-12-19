@@ -2,6 +2,7 @@
 @using LoRAMancer.App.Services
 @implements IDisposable
 @inject LoraDiffService DiffService
+@inject ClipboardService ClipboardService
 @inject NativeFileDialogService FileDialogService
 @inject ISnackbar Snackbar
 @inject IJSRuntime JSRuntime
@@ -339,7 +340,7 @@
     private async Task CopyMarkdownReportAsync() {
         if (_summary == null) return;
         string md = DiffService.ExportMarkdownReport(_summary);
-        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", md);
+        await ClipboardService.SetTextAsync(md);
         Snackbar.Add("Markdown report copied to clipboard!", Severity.Success);
     }
 

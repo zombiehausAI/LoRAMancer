@@ -2,6 +2,7 @@
 @page "/vault"
 @implements IDisposable
 @inject SafeTensorsMetadataReader MetadataReader
+@inject ClipboardService ClipboardService
 @inject LoraLibraryService LibraryService
 @inject CivitaiService Civitai
 @inject NativeFileDialogService FileDialogService
@@ -642,7 +643,7 @@
                             <MudTooltip Text="Inspect Header">
                                 <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" Color="Color.Secondary" OnClick="@(() => InspectLora(lora))" />
                             </MudTooltip>
-                            <MudTooltip Text="Reveal in Explorer">
+                            <MudTooltip Text="Reveal in File Manager">
                                 <MudIconButton Icon="@Icons.Material.Filled.FolderOpen" Size="Size.Small" Color="Color.Default" OnClick="@(() => OpenInExplorer(lora.FilePath))" />
                             </MudTooltip>
                         </div>
@@ -765,7 +766,7 @@
                     Inspect Header Metadata
                 </MudMenuItem>
                 <MudMenuItem Icon="@Icons.Material.Filled.FolderOpen" IconColor="Color.Default" OnClick="@(() => OpenInExplorer(lora.FilePath))">
-                    Reveal in Explorer
+                    Reveal in File Manager
                 </MudMenuItem>
             </ChildContent>
         </MudMenu>
@@ -959,7 +960,7 @@
                             Inspect Header Metadata
                         </MudMenuItem>
                         <MudMenuItem Icon="@Icons.Material.Filled.FolderOpen" IconColor="Color.Default" OnClick="@(() => OpenInExplorer(context.FilePath))">
-                            Reveal in Explorer
+                            Reveal in File Manager
                         </MudMenuItem>
                     </ChildContent>
                 </MudMenu>
@@ -2046,17 +2047,13 @@
 
     private static void OpenInExplorer(string? filePath) {
         if (!string.IsNullOrWhiteSpace(filePath) && File.Exists(filePath)) {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
-                FileName = "explorer.exe",
-                Arguments = $"/select,\"{filePath}\"",
-                UseShellExecute = true
-            });
+            DesktopShell.Reveal(filePath);
         }
     }
 
     private async Task CopyToClipboardAsync(string text) {
         if (!string.IsNullOrWhiteSpace(text)) {
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
+            await ClipboardService.SetTextAsync(text);
             Snackbar.Add($"Copied '{text}' to clipboard!", Severity.Success);
         }
     }
@@ -2309,7 +2306,7 @@
                 Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
             });
 
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", json);
+            await ClipboardService.SetTextAsync(json);
 
             string? savedPath = null;
             if (!string.IsNullOrWhiteSpace(lora.FilePath)) {
@@ -2429,7 +2426,7 @@
     private async Task CopyTriggerWordAsync(LoraMetadata lora) {
         string? trigger = GetPrimaryTrigger(lora);
         if (!string.IsNullOrWhiteSpace(trigger)) {
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", trigger);
+            await ClipboardService.SetTextAsync(trigger);
             Snackbar.Add($"Copied trigger word: \"{trigger}\"", Severity.Success);
         } else {
             Snackbar.Add("No trigger word recorded for this LoRA", Severity.Info);
@@ -2442,13 +2439,13 @@
         string promptSnippet = string.IsNullOrWhiteSpace(trigger) 
             ? $"<lora:{baseName}:0.85>" 
             : $"<lora:{baseName}:0.85>, {trigger}";
-        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", promptSnippet);
+        await ClipboardService.SetTextAsync(promptSnippet);
         Snackbar.Add($"Copied prompt syntax: {promptSnippet}", Severity.Success);
     }
 
     private async Task CopyFilePathAsync(LoraMetadata lora) {
         if (!string.IsNullOrWhiteSpace(lora.FilePath)) {
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", lora.FilePath);
+            await ClipboardService.SetTextAsync(lora.FilePath);
             Snackbar.Add("Copied file path to clipboard", Severity.Success);
         }
     }

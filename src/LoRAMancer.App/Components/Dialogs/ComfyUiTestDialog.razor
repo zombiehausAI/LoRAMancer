@@ -807,10 +807,7 @@
             string tempPath = Path.Combine(tempDir, $"{safeName}_{DateTime.Now:yyyyMMdd_HHmmss}.png");
             await File.WriteAllBytesAsync(tempPath, bytes);
 
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
-                FileName = tempPath,
-                UseShellExecute = true
-            });
+            DesktopShell.Open(tempPath);
             Snackbar.Add("Opened render in default photo viewer.", Severity.Info);
         } catch (Exception ex) {
             Snackbar.Add($"Could not open external viewer: {ex.Message}", Severity.Warning);

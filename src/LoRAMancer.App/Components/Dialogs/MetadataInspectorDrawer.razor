@@ -1,4 +1,5 @@
 @inject IDialogService DialogService
+@inject ClipboardService ClipboardService
 @inject CivitaiService Civitai
 @inject LoraMetadataAggregatorService Aggregator
 @inject ISnackbar Snackbar
@@ -321,7 +322,7 @@
 
         try {
             string json = BuildMetadataJson();
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", json);
+            await ClipboardService.SetTextAsync(json);
 
             string? savedPath = null;
             if (!string.IsNullOrWhiteSpace(Metadata.FilePath)) {
@@ -350,7 +351,7 @@
 
         try {
             string json = BuildMetadataJson();
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", json);
+            await ClipboardService.SetTextAsync(json);
             Snackbar.Add("Copied LoRA metadata JSON to clipboard!", Severity.Success);
         } catch (Exception ex) {
             Snackbar.Add($"Failed to copy JSON: {ex.Message}", Severity.Error);

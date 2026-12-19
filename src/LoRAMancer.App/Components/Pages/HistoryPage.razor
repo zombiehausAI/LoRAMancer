@@ -1,5 +1,6 @@
 @page "/history"
 @inject LoraHistoryService HistoryService
+@inject ClipboardService ClipboardService
 @inject NavigationManager NavManager
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
@@ -245,7 +246,7 @@
 
     private async Task CopyToClipboardAsync(string text) {
         if (!string.IsNullOrWhiteSpace(text)) {
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
+            await ClipboardService.SetTextAsync(text);
             Snackbar.Add($"Copied '{text}' to clipboard!", Severity.Success);
         }
     }
@@ -278,10 +279,7 @@
         if (!string.IsNullOrWhiteSpace(path)) {
             string dir = Directory.Exists(path) ? path : Path.GetDirectoryName(path) ?? string.Empty;
             if (Directory.Exists(dir)) {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
-                    FileName = dir,
-                    UseShellExecute = true
-                });
+                DesktopShell.Open(dir);
                 return;
             }
         }

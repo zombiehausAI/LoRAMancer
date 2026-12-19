@@ -651,10 +651,7 @@
     private void OpenRecipeFolder() {
         try {
             string dir = LoraChopShopService.GetRecipeDirectory();
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
-                FileName = dir,
-                UseShellExecute = true
-            });
+            DesktopShell.Open(dir);
         } catch (Exception ex) {
             Snackbar.Add($"Could not open recipes folder: {ex.Message}", Severity.Warning);
         }

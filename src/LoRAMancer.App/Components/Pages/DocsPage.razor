@@ -4,6 +4,7 @@
 @using System.Text
 @using System.Text.RegularExpressions
 @inject IJSRuntime JSRuntime
+@inject ClipboardService ClipboardService
 @inject ISnackbar Snackbar
 
 <div class="d-flex align-center justify-space-between flex-wrap gap-3 mb-4">
@@ -187,18 +188,14 @@
     private async Task CopyCurrentDoc() {
         if (_selectedDoc != null && File.Exists(_selectedDoc.FullPath)) {
             string markdown = await File.ReadAllTextAsync(_selectedDoc.FullPath);
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", markdown);
+            await ClipboardService.SetTextAsync(markdown);
             Snackbar.Add($"Copied '{_selectedDoc.Title}' to clipboard!", Severity.Success);
         }
     }
 
     private void OpenDocsInExplorer() {
         if (!string.IsNullOrWhiteSpace(_docsDirectory) && Directory.Exists(_docsDirectory)) {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
-                FileName = "explorer.exe",
-                Arguments = $"\"{_docsDirectory}\"",
-                UseShellExecute = true
-            });
+            DesktopShell.Open(_docsDirectory);
         }
     }
 

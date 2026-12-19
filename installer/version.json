@@ -1,7 +1,0 @@
-{
-  "version": "1.1.0",
-  "releaseDate": "2026-10-17T00:00:00Z",
-  "downloadUrl": "https://github.com/zombiehausAI/LoRAMancer/releases/download/v1.1.0/LoRAMancer-Setup-1.1.0.exe",
-  "changelog": "- Rebranded ComfyUI-Modusflow ecosystem integration to ComfyUI-Zombiehaus\n- Updated Post-Forge Showcase metadata extractor to decode Zombiehaus custom node graphs and apply ComfyUI (Zombiehaus) verification badging\n- Full two-way saved prompt management and preset loading with Zombiehaus JSON schema compatibility\n- Updated documentation and repository links across the application",
-  "mandatory": false
-}

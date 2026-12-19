@@ -49,7 +49,7 @@ public static class MediaMetadataExtractor {
             CreatedDate = fi.Exists ? fi.CreationTimeUtc : DateTime.UtcNow,
             FolderPath = fi.DirectoryName ?? string.Empty,
             FolderName = Path.GetFileName(fi.DirectoryName ?? string.Empty),
-            FileUrl = "file:///" + filePath.Replace('\\', '/')
+            FileUrl = new Uri(Path.GetFullPath(filePath)).AbsoluteUri
         };
 
         if (!fi.Exists) {

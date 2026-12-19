@@ -150,7 +150,7 @@
                 </MudTd>
                 <MudTd Style="text-align: right;">
                     <div class="d-flex justify-end gap-1">
-                        <MudTooltip Text="Open in Windows File Explorer">
+                        <MudTooltip Text="Open in File Manager">
                             <MudIconButton Icon="@Icons.Material.Filled.FolderOpen" Size="Size.Small" Color="Color.Default" OnClick="@(() => OpenFolderInExplorer(context))" />
                         </MudTooltip>
                         <MudTooltip Text="Remove library from Showcase">
@@ -872,10 +872,7 @@
     private void OpenFolderInExplorer(string folderPath) {
         if (Directory.Exists(folderPath)) {
             try {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
-                    FileName = folderPath,
-                    UseShellExecute = true
-                });
+                DesktopShell.Open(folderPath);
             } catch (Exception ex) {
                 Snackbar.Add($"Could not open folder in Explorer: {ex.Message}", Severity.Error);
             }

@@ -3,6 +3,7 @@
 @using LoRAMancer.App.Services
 @implements IDisposable
 @inject ModelArchitectureRegistry ArchitectureRegistry
+@inject ClipboardService ClipboardService
 @inject LoraBenchmarkService BenchmarkService
 @inject NativeFileDialogService FileDialogService
 @inject ISnackbar Snackbar
@@ -265,7 +266,7 @@
 
     private async Task CopyRecommendedPathAsync() {
         if (_suiteResult == null) return;
-        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", _suiteResult.RecommendedCheckpointPath);
+        await ClipboardService.SetTextAsync(_suiteResult.RecommendedCheckpointPath);
         Snackbar.Add("Copied checkpoint path to clipboard!", Severity.Success);
     }
 

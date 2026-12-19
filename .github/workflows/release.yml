@@ -1,158 +1,67 @@
-name: LoRAMancer Release
+name: Release
 
+# Bump VERSION and push to main: if release v<VERSION> doesn't exist yet, this tests, builds and
+# publishes a GitHub release with the user-install tarball (the in-app updater reads these releases).
 on:
   push:
-    branches: [ main ]
+    branches: [main]
     paths-ignore:
-      - 'docs/**'
       - '**.md'
+      - 'docs/**'
       - '.gitignore'
   workflow_dispatch:
-
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: write
 
 jobs:
-  build-and-publish-release:
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
-    runs-on: windows-latest
-
+  release:
+    name: Build, Test & Publish
+    runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v4
 
-      - name: Process Release Version
+      - name: Read version
+        id: ver
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: pwsh
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          v="$(tr -d '[:space:]' < VERSION)"
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "VERSION must be MAJOR.MINOR.PATCH, got '$v'"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ -n "$(git ls-remote --tags origin "refs/tags/v$v")" ]] || gh release view "v$v" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "v$v is already released; bump VERSION to publish a new release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
-          $rawJson = Get-Content version.json -Raw | ConvertFrom-Json
-          $rawVersion = $rawJson.version
-          if (-not $rawVersion) { $rawVersion = "1.0.0" }
-
-          $releaseVer = $rawVersion -replace '-dev[.-].*$', ''
-          Write-Host "Raw version: $rawVersion"
-          Write-Host "Target clean release version: $releaseVer"
-
-          "RELEASE_VERSION=$releaseVer" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-
-          if ($rawVersion -ne $releaseVer) {
-              $versionContent = "{`n  `"version`": `"$releaseVer`"`n}"
-              Set-Content -Path "version.json" -Value $versionContent
-              git add version.json
-              git commit -m "chore(release): release v$releaseVer [skip ci]"
-              git push origin main
-              Write-Host "Committed clean release version $releaseVer to main."
-          }
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      - name: Install .NET MAUI Windows Workload
-        shell: pwsh
-        run: |
-          dotnet workload install maui-windows
-
-      - name: Install Inno Setup
-        shell: pwsh
-        run: |
-          choco install innosetup --no-progress
-
-      - name: Build, Test & Package Release
-        shell: pwsh
-        run: |
-          $appVersion = if ($env:RELEASE_VERSION) { $env:RELEASE_VERSION } else { (Get-Content version.json -Raw | ConvertFrom-Json).version }
-          if (-not $appVersion) { $appVersion = "1.0.0" }
-          Write-Host "Building LoRAMancer Release Version: $appVersion"
-          .\Build-And-Package.ps1 -Version $appVersion -Configuration Release
-
-      - name: Publish Official Release
+      # Tests always run on main; packaging + publishing only when the version is new.
+      - name: Test, publish & package tarball
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: pwsh
+          EXISTS: ${{ steps.ver.outputs.exists }}
         run: |
-          $appVersion = if ($env:RELEASE_VERSION) { $env:RELEASE_VERSION } else { (Get-Content version.json -Raw | ConvertFrom-Json).version }
-          if (-not $appVersion) { $appVersion = "1.0.0" }
-          $tag = "v$appVersion"
-          $title = "LoRAMancer v$appVersion"
-          $notes = "Official release v$appVersion of LoRAMancer.`n`n- **Commit**: $env:GITHUB_SHA"
+          chmod +x loramancer.sh build-installer.sh packaging/install.sh
+          if [[ "$EXISTS" == "true" ]]; then
+            ./loramancer.sh test
+          else
+            ./build-installer.sh targz
+          fi
 
-          $files = @(Get-ChildItem -Path "artifacts" -File | Where-Object { $_.Extension -in '.exe', '.zip', '.sha256' } | Select-Object -ExpandProperty FullName)
-
-          if ($files.Count -eq 0) {
-              Write-Error "No packaged artifacts found in artifacts/ to upload."
-              exit 1
-          }
-
-          Write-Host "Artifacts to upload:"
-          $files | ForEach-Object { Write-Host " - $_" }
-
-          $exists = $false
-          try {
-              gh release view $tag 2>$null
-              if ($LASTEXITCODE -eq 0) { $exists = $true }
-          } catch { }
-
-          if ($exists) {
-              Write-Host "Release $tag already exists, updating assets..."
-              gh release upload $tag @files --clobber
-          } else {
-              Write-Host "Creating new official release $tag..."
-              gh release create $tag @files --title "$title" --notes "$notes" --latest
-          }
-
-      - name: Bump Dev Branch to Next Patch Version
+      - name: Create GitHub release
+        if: steps.ver.outputs.exists == 'false'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: pwsh
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
         run: |
-          $appVersion = if ($env:RELEASE_VERSION) { $env:RELEASE_VERSION } else { (Get-Content version.json -Raw | ConvertFrom-Json).version }
-          if (-not $appVersion) {
-              Write-Warning "Could not read version from version.json. Skipping dev version increment."
-              exit 0
-          }
-
-          if ($appVersion -match '^(\d+)\.(\d+)\.(\d+)') {
-              $major = [int]$Matches[1]
-              $minor = [int]$Matches[2]
-              $patch = [int]$Matches[3]
-              $nextDevVersion = "{0}.{1}.{2}-dev.01" -f $major, $minor, ($patch + 1)
-          } else {
-              Write-Warning "Version '$appVersion' does not match semver format X.Y.Z. Skipping dev version increment."
-              exit 0
-          }
-
-          Write-Host "Released version: $appVersion"
-          Write-Host "Next dev version: $nextDevVersion"
-
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          git fetch origin dev
-          git checkout -B dev origin/dev
-          git pull origin dev
-
-          $versionContent = "{`n  `"version`": `"$nextDevVersion`"`n}"
-          Set-Content -Path "version.json" -Value $versionContent
-
-          git add version.json
-          $status = git status --porcelain
-          if ($status) {
-              git commit -m "chore(dev): bump dev version to $nextDevVersion [skip ci]"
-              git push origin dev
-              Write-Host "Successfully bumped dev branch version to $nextDevVersion"
-          } else {
-              Write-Host "Dev branch is already set to $nextDevVersion or no changes detected."
-          }
+          gh release create "v${V}" \
+            --target "${GITHUB_SHA}" \
+            --title "LoRAMancer v${V}" \
+            --generate-notes \
+            "dist/loramancer-v${V}-linux-x64.tar.gz" \
+            "dist/loramancer-v${V}-linux-x64.tar.gz.sha256" \
+            "dist/install.sh"

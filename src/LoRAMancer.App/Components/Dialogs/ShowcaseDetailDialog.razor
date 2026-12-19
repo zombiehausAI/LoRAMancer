@@ -77,7 +77,7 @@
                         </MudButton>
                     }
                     <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Small" StartIcon="@Icons.Material.Filled.FolderOpen" OnClick="OpenFileInExplorer">
-                        Open in Explorer
+                        Open in File Manager
                     </MudButton>
                     <MudButton Variant="Variant.Outlined" Color="Color.Default" Size="Size.Small" StartIcon="@Icons.Material.Filled.ContentCopy" OnClick="CopyFilePathAsync">
                         Copy Path
@@ -282,10 +282,7 @@
     private void OpenFileDirectly() {
         try {
             if (File.Exists(Item.FilePath)) {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
-                    FileName = Item.FilePath,
-                    UseShellExecute = true
-                });
+                DesktopShell.Open(Item.FilePath);
             }
         } catch (Exception ex) {
             Snackbar.Add($"Could not open file: {ex.Message}", Severity.Warning);
@@ -324,7 +321,7 @@
 
     private async Task CopyTextAsync(string text, string successMessage) {
         try {
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
+            await ClipboardService.SetTextAsync(text);
             Snackbar.Add(successMessage, Severity.Success);
         } catch {
             try {
@@ -343,7 +340,7 @@
     private void OpenFileInExplorer() {
         try {
             if (File.Exists(Item.FilePath)) {
-                System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{Item.FilePath}\"");
+                DesktopShell.Reveal(Item.FilePath);
             }
         } catch (Exception ex) {
             Snackbar.Add($"Could not open file explorer: {ex.Message}", Severity.Warning);

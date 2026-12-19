@@ -170,10 +170,7 @@
     private void OpenInBrowser() {
         if (!string.IsNullOrWhiteSpace(_serverUrl)) {
             try {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
-                    FileName = _serverUrl,
-                    UseShellExecute = true
-                });
+                DesktopShell.Open(_serverUrl);
             } catch (Exception ex) {
                 Snackbar.Add($"Could not open external browser: {ex.Message}", Severity.Warning);
             }

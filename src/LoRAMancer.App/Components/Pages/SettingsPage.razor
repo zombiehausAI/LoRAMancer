@@ -510,8 +510,8 @@
                         </div>
 
                         <div class="d-flex align-center gap-2 mb-3">
-                            <MudButton Variant="Variant.Outlined" Color="Color.Info" Size="Size.Small" StartIcon="@Icons.Material.Filled.Security" OnClick="ConfigureWindowsFirewallAsync" Disabled="_isConfiguringFirewall">
-                                @(_isConfiguringFirewall ? "Configuring Firewall..." : "Auto-Configure Windows Firewall")
+                            <MudButton Variant="Variant.Outlined" Color="Color.Info" Size="Size.Small" StartIcon="@Icons.Material.Filled.Security" OnClick="ConfigureFirewallAsync" Disabled="_isConfiguringFirewall">
+                                @(_isConfiguringFirewall ? "Configuring Firewall..." : "Open Port in Firewall (firewalld / ufw)")
                             </MudButton>
                             @if (!string.IsNullOrEmpty(_firewallStatusMessage)) {
                                 <MudChip T="string" Size="Size.Small" Color="@(_firewallSuccess ? Color.Success : Color.Warning)">
@@ -2104,13 +2104,13 @@
     private bool _firewallSuccess = false;
     private string _firewallStatusMessage = string.Empty;
 
-    private async Task ConfigureWindowsFirewallAsync() {
+    private async Task ConfigureFirewallAsync() {
         _isConfiguringFirewall = true;
         _firewallStatusMessage = string.Empty;
         await InvokeAsync(StateHasChanged);
 
         try {
-            var port = _settings.ServerPort;
+            int port = _settings.ServerPort;
             if (port <= 0 || port > 65535) {
                 _firewallSuccess = false;
                 _firewallStatusMessage = "Invalid port";
@@ -2118,42 +2118,14 @@
                 return;
             }
 
-            var ruleName = "LoRAMancer Web Server";
-            var arguments = $"/c \"netsh advfirewall firewall delete rule name=\\\"{ruleName}\\\" & netsh advfirewall firewall add rule name=\\\"{ruleName}\\\" dir=in action=allow protocol=TCP localport={port} profile=any\"";
-
-            var psi = new System.Diagnostics.ProcessStartInfo {
-                FileName = "cmd.exe",
-                Arguments = arguments,
-                Verb = "runas",
-                UseShellExecute = true,
-                CreateNoWindow = true,
-                WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
-            };
-
-            using var process = System.Diagnostics.Process.Start(psi);
-            if (process != null) {
-                await process.WaitForExitAsync();
-                if (process.ExitCode == 0) {
-                    _firewallSuccess = true;
-                    _firewallStatusMessage = $"Port {port} Allowed";
-                    Snackbar.Add($"Windows Firewall rule created for port {port} (TCP).", Severity.Success);
-                } else {
-                    _firewallSuccess = false;
-                    _firewallStatusMessage = $"Failed (code {process.ExitCode})";
-                    Snackbar.Add($"Firewall command exited with code {process.ExitCode}.", Severity.Warning);
-                }
-            } else {
-                _firewallSuccess = false;
-                _firewallStatusMessage = "Could not start process";
-            }
-        } catch (System.ComponentModel.Win32Exception winEx) when (winEx.NativeErrorCode == 1223) {
-            _firewallSuccess = false;
-            _firewallStatusMessage = "UAC prompt cancelled";
-            Snackbar.Add("Administrator elevation was cancelled. Firewall rule was not added.", Severity.Normal);
+            (bool success, string message) = await DesktopShell.AllowTcpPortAsync(port);
+            _firewallSuccess = success;
+            _firewallStatusMessage = success ? $"Port {port} Allowed" : message;
+            Snackbar.Add(message, success ? Severity.Success : Severity.Warning);
         } catch (Exception ex) {
             _firewallSuccess = false;
             _firewallStatusMessage = "Error adding rule";
-            Snackbar.Add($"Failed to configure Windows Firewall: {ex.Message}", Severity.Error);
+            Snackbar.Add($"Failed to configure the firewall: {ex.Message}", Severity.Error);
         } finally {
             _isConfiguringFirewall = false;
             await InvokeAsync(StateHasChanged);

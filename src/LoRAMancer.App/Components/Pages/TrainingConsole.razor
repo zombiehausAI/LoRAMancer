@@ -676,10 +676,7 @@
                 await Task.Delay(1000);
             }
 
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
-                FileName = "http://localhost:6006",
-                UseShellExecute = true
-            });
+            DesktopShell.Open("http://localhost:6006");
             Snackbar.Add("Launched TensorBoard dashboard at http://localhost:6006", Severity.Success);
         } catch (Exception ex) {
             Snackbar.Add($"Unable to launch TensorBoard: {ex.Message}", Severity.Error);
