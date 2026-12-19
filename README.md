@@ -56,6 +56,25 @@ LoRAMancer streamlines the entire LoRA lifecycle for AI creators:
 
 ---
 
+## Screenshots
+
+Captured on Linux (KDE Wayland, AMD Radeon) with demo data.
+
+![LoRA Library & Visual Browser: cards with base model, dim/alpha, learning rate and steps read from each file](docs/screenshots/vault.png)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/recipe.png" alt="Recipe Studio: configure an ai-toolkit training recipe"><br><sub><b>Recipe Studio</b>: build and launch ai-toolkit training recipes</sub></td>
+<td width="50%"><img src="docs/screenshots/environment.png" alt="Environment: GPU detection and PyTorch wheel selection"><br><sub><b>Environment</b>: GPU detection and the matching PyTorch wheels</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/post-forge.png" alt="Post-Forge Showcase: generation gallery"><br><sub><b>Post-Forge Showcase</b>: browse and tag your generations</sub></td>
+<td width="50%"><img src="docs/screenshots/settings.png" alt="Settings: per-vendor PyTorch wheel profiles"><br><sub><b>Settings</b>: per-vendor wheel profiles (ROCm, CUDA, XPU, CPU)</sub></td>
+</tr>
+</table>
+
+---
+
 ## Companion Ecosystem: ComfyUI-Zombiehaus 🌊
 
 LoRAMancer works hand-in-hand with **[ComfyUI-Zombiehaus](https://github.com/zombiehausAI/ComfyUI-Zombiehaus)**, our open-source modular node suite for ComfyUI.

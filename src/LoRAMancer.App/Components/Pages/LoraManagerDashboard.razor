@@ -1827,6 +1827,11 @@
             }
             await LibraryService.RefreshLibrariesAsync();
 
+            // First run: a folder is configured but nothing is indexed yet, so index it now.
+            if (LibraryService.Items.Count == 0 && Directory.Exists(LibraryService.RootFolder ?? "")) {
+                LibraryService.StartScan(LibraryService.RootFolder!, forceClear: false);
+            }
+
             UpdateFilteredList();
         } catch (Exception ex) {
             Snackbar.Add($"Library catalog notice: {ex.Message}", Severity.Warning);
