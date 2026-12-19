@@ -10,7 +10,7 @@ LoRAMancer automatically inspects local system graphics hardware (`AmdVenvProvis
 
 - **AMD Radeon (ROCm)**:
   - Official PyTorch ROCm 7.2.1 / 7.3+ wheels distributed via `repo.radeon.com/rocm/wheels/`.
-  - Provisions `rocm_sdk` with automated Windows library stubs (e.g. `hipblas.dll`, `amdhip64.dll`).
+  - Installs the official PyTorch ROCm wheels (`download.pytorch.org/whl/rocm7.2`); needs the system ROCm driver stack.
   - Automatically translates CUDA-only settings into safe AMD ROCm equivalents.
 - **NVIDIA GeForce & RTX (CUDA)**:
   - Official PyTorch CUDA 12.4+ distributions from `download.pytorch.org/whl/cu124`.
@@ -77,7 +77,7 @@ LoRAMancer automatically inspects local system graphics hardware (`AmdVenvProvis
 ## 5. Remote Web UI, PWA & Public Internet Serving
 
 - **Embedded Kestrel Network Server**:
-  - Host runs locally on Windows/Linux workstation while providing remote desktop-mirroring control from any browser or Linux client.
+  - Host runs locally on a Linux workstation while providing remote desktop-mirroring control from any browser or Linux client.
   - **Auto-Start on Application Launch**: Toggle in Settings & Admin (`AutoStartServerOnAppLaunch`) automatically boots the HTTP/WebSocket server upon LoRAMancer launch.
   - **Configurable Remote Ingestion & Uploads Directory**: Setting in Settings & Admin (`RemoteUploadsDirectory`) with native folder picker allowing users to route all web/remote uploads (donor LoRAs, datasets) to any custom directory, with automatic indexing into the Library Vault.
 - **Desktop-Mirrored Full Studio Web UI**:
@@ -387,7 +387,7 @@ LoRAMancer unifies individual workflows into a cohesive 5-stage production studi
   - `AutoStartServerOnAppLaunch` setting (default off, configurable via Settings & Admin).
   - Automatically initializes and serves the background Kestrel web server on app launch without manual intervention.
 - **Cross-Platform Remote Management (Linux, Mac, Mobile)**:
-  - Connect to the host Windows AI PC from any Linux browser, Mac, iPad, or Android phone via local LAN IP or WAN tunnel.
+  - Connect to the host AI PC from any Linux browser, Mac, iPad, or Android phone via local LAN IP or WAN tunnel.
   - PWA installable application shell with offline caching and responsive touch interface.
 - **Full Studio Feature Suite in Web Frontend**:
   - **🏋️ Remote Training & Live Telemetry**: Upload dataset ZIP archives, configure target steps, triggers, and architecture, and monitor loss graphs with real-time SSE stream.

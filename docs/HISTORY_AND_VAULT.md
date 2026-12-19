@@ -29,5 +29,5 @@ Every completed or cancelled training run records:
 - Ideal for training iterative versions (e.g. `v1` -> `v2` with adjusted learning rate or rank) without having to manually reconstruct settings.
 
 ### 4. Direct Disk Integration
-- **Open Folder**: Immediately reveals the `.safetensors` file in Windows Explorer.
+- **Open Folder**: Immediately reveals the `.safetensors` file in your file manager.
 - **Delete Management**: Remove historical records with the option to preserve the model file on disk or clean up both the record and weights simultaneously.

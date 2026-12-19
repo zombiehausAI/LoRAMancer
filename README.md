@@ -1,32 +1,28 @@
 # LoRAMancer 🪄
 
-[![Release Build](https://github.com/dworden42/LoRAMancer/actions/workflows/release.yml/badge.svg)](https://github.com/dworden42/LoRAMancer/actions/workflows/release.yml)
-[![Dev Build](https://github.com/dworden42/LoRAMancer/actions/workflows/dev-build.yml/badge.svg)](https://github.com/dworden42/LoRAMancer/actions/workflows/dev-build.yml)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4)](#requirements--quickstart)
+[![Release](https://github.com/zombiehausAI/LoRAMancer/actions/workflows/release.yml/badge.svg)](https://github.com/zombiehausAI/LoRAMancer/actions/workflows/release.yml)
+[![CI](https://github.com/zombiehausAI/LoRAMancer/actions/workflows/ci.yml/badge.svg)](https://github.com/zombiehausAI/LoRAMancer/actions/workflows/ci.yml)
+[![Platform](https://img.shields.io/badge/Platform-Linux-FCC624?logo=linux&logoColor=black)](#requirements--quickstart)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![License](https://img.shields.io/badge/License-MIT-brightgreen)](LICENSE)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/zombiehaus)
 
 <p align="left">
-  <a href="https://github.com/dworden42/LoRAMancer/releases/latest">
-    <img src="https://img.shields.io/badge/Download-Installer%20(.exe)-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Installer" />
-  </a>
-  <a href="https://github.com/dworden42/LoRAMancer/releases/latest">
-    <img src="https://img.shields.io/badge/Download-Standalone%20(.zip)-238636?style=for-the-badge&logo=archive&logoColor=white" alt="Download Standalone ZIP" />
-  </a>
-  <a href="https://github.com/dworden42/LoRAMancer/releases/tag/dev-preview">
-    <img src="https://img.shields.io/badge/Preview-Dev%20Builds-D97706?style=for-the-badge&logo=github&logoColor=white" alt="Download Dev Preview" />
+  <a href="https://github.com/zombiehausAI/LoRAMancer/releases/latest">
+    <img src="https://img.shields.io/badge/Download-Linux%20(.tar.gz)-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download Linux tarball" />
   </a>
 </p>
 
-**LoRAMancer** is a production-grade, highly responsive desktop LoRA Manager, Configuration Cloner, and Training Orchestrator application targeting **.NET 10 (Blazor Hybrid MAUI Desktop)** on Windows, with cross-platform **Remote Web UI** capabilities and universal hardware acceleration across **NVIDIA CUDA**, **AMD ROCm**, **Intel XPU**, and **CPU**.
+> [!NOTE]
+> **Linux is the supported platform.** The Windows (MAUI) version is frozen on the [`windows`](https://github.com/zombiehausAI/LoRAMancer/tree/windows) branch and is no longer tested or maintained.
+
+**LoRAMancer** is a production-grade, highly responsive desktop LoRA Manager, Configuration Cloner, and Training Orchestrator application targeting **.NET 10 (Blazor in a native Photino window)** on Linux, with cross-platform **Remote Web UI** capabilities and universal hardware acceleration across **NVIDIA CUDA**, **AMD ROCm**, **Intel XPU**, and **CPU**.
 
 > [!NOTE]
 > **Project Context & Disclaimer**:
 > - **Solo Developer Side Project**: LoRAMancer is an independent side project created and maintained by a single developer. Due to full-time work and outside commitments, I'm unable to dedicate full-time hours to it—updates, bug fixes, and maintenance happen as personal time permits. Your patience and understanding are greatly appreciated!
-> - **Proof of Concept**: This application, setup scripts, utilities, and technical documentation represent an early **proof of concept** created to overcome current Windows AMD ROCm and cross-vendor hardware hurdles. While these setups have been tested and verified on local AMD hardware (such as Radeon RX 7000 and RX 9000 series GPUs), hardware configurations, Windows driver versions, and environments can differ significantly—what works seamlessly in one test environment may require adjustments or further testing on yours. Community feedback, issue reports, and real-world testing are warmly welcomed!
-> - **Performance Expectation (AMD vs. NVIDIA)**: Native Windows AMD ROCm training may currently be slower than native NVIDIA CUDA training due to Windows ROCm driver maturity and kernel optimizations. However, it is **fully working natively on Windows** without requiring dual-boot Linux configurations, heavy WSL2 virtual machines, or restrictive DirectML fallbacks.
-> - **AI-Assisted Development**: This application, its runtime patches, and documentation were created with AI assistance. In the spirit of complete transparency: if you prefer not to use AI-assisted code, please feel free to pass on this project and wait for official upstream Windows ROCm fixes from the respective project maintainers.
+> - **Proof of Concept**: This application, setup scripts and technical documentation represent an early **proof of concept**. It has been tested on local AMD hardware (Radeon RX 7000 series) on openSUSE Tumbleweed; GPU drivers, distributions and desktop environments differ, so what works in one environment may need adjustments in yours. Community feedback, issue reports, and real-world testing are warmly welcomed!
+> - **AI-Assisted Development**: This application and its documentation were created with AI assistance. In the spirit of complete transparency: if you prefer not to use AI-assisted code, please feel free to pass on this project.
 
 ---
 
@@ -34,7 +30,7 @@
 
 LoRAMancer streamlines the entire LoRA lifecycle for AI creators:
 
-1. **Multi-Library Management, Organizer & Collections**: Index thousands of `.safetensors` models into an instant, SQLite-backed library (`~/.LoRAMancer/loramancer_studio.db`). Seamlessly auto-migrates from legacy `loras.db` with zero data loss, supports bidirectional PostgreSQL sync, database export/backups, and cross-installation database importing with automated schema parity resolution. Organize models across independent named libraries, convert subfolders into libraries with one click, physically move LoRAs (and companion previews) across libraries with "Move to Library...", group models into arbitrary virtual user-defined Collections without moving files, search globally, and view auto-discovered companion preview thumbnails with zero UI freezing.
+1. **Multi-Library Management, Organizer & Collections**: Index thousands of `.safetensors` models into an instant, SQLite-backed library (`~/.loramancer/loramancer_studio.db`). Seamlessly auto-migrates from legacy `loras.db` with zero data loss, supports bidirectional PostgreSQL sync, database export/backups, and cross-installation database importing with automated schema parity resolution. Organize models across independent named libraries, convert subfolders into libraries with one click, physically move LoRAs (and companion previews) across libraries with "Move to Library...", group models into arbitrary virtual user-defined Collections without moving files, search globally, and view auto-discovered companion preview thumbnails with zero UI freezing.
 2. **Hyperparameter Recipe Cloning & Favorite Presets**: Inspect and borrow proven mathematical settings (rank, alpha, learning rates, optimizer, epochs) from any donor LoRA, or save your own custom configurations as favorite recipes stored as portable JSON files in your settings (`~/.loramancer/training_recipes/`). Select your favorites anytime from a dropdown when training new LoRAs alongside calibrated presets for FLUX.1, SDXL, Pony, Illustrious, SD 1.5, SD 3.5, and Chroma (including ultra-low rank character likeness presets, zero-bleed clothing & attire isolation presets, multi-concept environment & game world recipes, and artistic style & aesthetic presets). See the [LoRA Hyperparameters & Calibration Guide](docs/HYPERPARAMETER_GUIDE.md) for full architectural breakdowns and best practices.
 3. **Automated AI-Toolkit Orchestration & Recipe Studio**: Dedicated Stage 2 Recipe Studio (`/recipe`) with auxiliary LoRA conditioning (residual delta training), built-in presets (Characters, Styles, Concepts, Clothing), dataset health auditing, live hardware estimators, sequential single-GPU training queue, and background execution with desktop-wide single-instance protection.
 4. **Permanent Training History & Vault**: Keep permanent records of all training runs, prompt triggers, loss curves, and configurations without cloud retention limits.
@@ -80,51 +76,49 @@ Comprehensive guides and architectural specifications are located in the [`docs/
 - 📚 [LoRA Library & Multi-Library Browser Guide](docs/LORA_LIBRARY_BROWSER.md)
 - 🧙 [Easy Use Training Wizard & Estimators](docs/TRAINING_WIZARD.md)
 - ⚡ [Universal GPU & Environment Provisioning (ROCm / CUDA / Intel / CPU)](docs/GPU_AND_ENVIRONMENT_SETUP.md)
-- 🔴 [AMD ROCm Dedicated Windows Setup](docs/AMD_ROCM_SETUP.md)
-- 🛠️ [AMD ROCm Windows Runtime Patches & Troubleshooting Log](docs/AMD_WINDOWS_ROCM_PATCHES.md)
-- 🚀 [Standalone AMD ROCm AI-Toolkit Setup & Patch Guide](docs/AMD_AI_TOOLKIT_STANDALONE.md)
+- 🔴 [AMD ROCm Setup (Linux)](docs/AMD_ROCM_SETUP.md)
 - 🌐 [Remote Training, PWA Web App & Public Internet Serving](docs/REMOTE_TRAINING.md)
 - 🏛️ [Permanent LoRA Training History & Vault](docs/HISTORY_AND_VAULT.md)
 - 🌐 [Native C# Image Harvester & Dataset Discovery](docs/IMAGE_HARVESTER.md)
 - 🎨 [Post-Forge Showcase & Generation Gallery](docs/POST_FORGE_SHOWCASE.md)
 - 🔌 [Plugin System Guide (C# & Python Extensions)](docs/PLUGINS.md)
 - 🏗️ [Architecture Overview & Core Data Flows](docs/ARCHITECTURE.md)
-- 📦 [Installer & Packaging Specifications](docs/INSTALLER_AND_UPDATES.md)
+- 📦 [Installation, Packaging & Updates](docs/INSTALLER_AND_UPDATES.md)
 
 ## Requirements & Quickstart
 
-- **Operating System**: Windows 10/11 (x64) for desktop host; modern web browser for remote clients.
-- **.NET SDK**: .NET 10 SDK (`net10.0-windows10.0.19041.0`).
-- **Python**: Python 3.12 (automatically managed or local).
-- **Git**: Git for Windows (required for cloning, branch tracking, and updating the AI-Toolkit training engine).
-- **GPU Acceleration**: NVIDIA GeForce/RTX, AMD Radeon, Intel Arc/Xe, or CPU fallback.
+- **Operating System**: Linux x86_64 with a desktop session (X11 or Wayland). Developed on openSUSE Tumbleweed. A modern web browser for remote clients.
+- **System packages**: `git`, Python 3.12, WebKitGTK 4.1, `pciutils`, and `zenity` or `kdialog`. `./loramancer.sh doctor` lists what is missing and the install command for your distribution.
+- **GPU Acceleration**: NVIDIA, AMD (ROCm) or Intel Arc, with CPU fallback. The GPU is detected with `lspci` and PyTorch is installed from the matching official wheel index (`rocm7.2`, `cu128`, `xpu`, `cpu`). AMD and NVIDIA need their driver stack installed. See [AMD ROCm Setup](docs/AMD_ROCM_SETUP.md).
 
-### Building & Running
+### Install (home directory, no root)
 
-```powershell
-# Restore dependencies and build
-dotnet build src/LoRAMancer.App/LoRAMancer.App.csproj
-
-# Run tests
-dotnet test tests/LoRAMancer.Tests/LoRAMancer.Tests.csproj
-
-# Build, package installer (Inno Setup) and portable zip
-pwsh -File .\Build-And-Package.ps1
+```bash
+curl -fsSL https://github.com/zombiehausAI/LoRAMancer/releases/latest/download/install.sh | bash -s -- install
+loramancer            # or find LoRAMancer in your app menu
 ```
 
-### Standalone AMD AI-Toolkit Utility (No GUI Required)
+Everything goes under `~/.local` (app in `~/.local/opt/loramancer`) and your data under `~/.loramancer`, so updates never touch your library or training environment:
 
-For AMD creators and developers who wish to train LoRAs directly from the command line using `ai-toolkit` without running the full LoRAMancer desktop application:
-
-```powershell
-# Automated environment setup and custom patching for AMD ROCm on Windows
-pwsh -File .\Utilities\Setup-AmdAiToolkit.ps1 -TargetDir "C:\AI\ai-toolkit"
+```bash
+loramancer-install status | update | uninstall [--purge]
 ```
-See the [Standalone AMD ROCm AI-Toolkit Technical Guide](docs/AMD_AI_TOOLKIT_STANDALONE.md) for full patch specifications and troubleshooting.
+
+See [Installation, Packaging & Updates](docs/INSTALLER_AND_UPDATES.md) for all options.
+
+### Building & Running from source
+
+```bash
+./loramancer.sh doctor     # check tools, detect GPU and PyTorch wheel index
+./loramancer.sh run        # run from source
+./loramancer.sh test       # unit tests
+./loramancer.sh install    # publish and install into ~/.local
+./build-installer.sh targz # release tarball in dist/
+```
 
 ### Continuous Integration & Release Pipeline
 
-LoRAMancer uses an automated GitHub Actions pipeline with a two-track branching strategy (`main` for official releases and `dev` for experimental preview builds). Project versions are centralized in `version.json`. See the [CI/CD & Release Pipeline Documentation](docs/CI_CD.md) for full architecture details.
+GitHub Actions runs CI on pull requests and publishes a release whenever `VERSION` is bumped on `main`. See the [CI/CD & Release Pipeline Documentation](docs/CI_CD.md).
 
 ## Development Transparency
 

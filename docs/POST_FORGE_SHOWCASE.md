@@ -45,7 +45,7 @@ Clicking any card in the gallery opens a large, responsive detail modal:
     - **Database Sync**: Updates `ThumbnailPath` in LoRAMancer's SQLite database and broadcasts updates across the UI.
   - **Copy Prompt / Negative Prompt**: Instant clipboard copy with toast confirmation.
   - **Copy File Path**: Copies absolute system path to clipboard.
-  - **Open in Explorer**: Launches Windows File Explorer with the target file highlighted (`explorer.exe /select,"<path>"`).
+  - **Open in Explorer**: Opens your file manager with the target file highlighted (FileManager1 D-Bus, falling back to `xdg-open`).
   - **Send to ComfyUI Test**: Automatically pre-fills the prompt into the Stage 4 ComfyUI Inference Studio.
 
 ### 4. LoRA Preview Connections & Gallery Badging
@@ -71,7 +71,7 @@ The gallery supports an intuitive hierarchical folder browsing experience reflec
 To deliver fast, responsive loading without freezing the UI or tripping WebView2 local file access restrictions, thumbnails are generated on the fly and cached permanently in the user settings directory:
 - **Storage Location**: Stored as compressed, high-performance JPEGs in `~/.loramancer/showcase_thumbnails/`.
 - **Media Format Handlers**:
-  - **Images**: Native downscaling via `Windows.Graphics.Imaging` down to 380px with EXIF orientation correction, falling back to FFmpeg if needed.
+  - **Images**: In-process downscaling (ImageSharp) down to 380px with EXIF orientation correction, falling back to FFmpeg if needed.
   - **Videos**: Extracts video snapshot frames using `ffmpeg -ss 00:00:01 -i ... -vframes 1 -vf "scale=380:-1"` (with fallback to `00:00:00` for micro-clips).
   - **Audio**: Generates purple waveform visualizations directly from audio files using `ffmpeg -i ... -filter_complex "showwavespic=s=380x190:colors=#cba6f7"`.
 - **In-Memory & Background Concurrency**: Non-blocking asynchronous loading with `ConcurrentDictionary` deduplication ensures instant UI rendering and smooth scrolling.
@@ -79,9 +79,9 @@ To deliver fast, responsive loading without freezing the UI or tripping WebView2
 
 ### 7. Root Library Management (Add, Remove & Settings Configuration)
 Users have full control over the root output directories scanned by LoRAMancer:
-- **Add Root Folder**: Click **"Add Folder"** to open a native Windows folder picker and add any local or network drive directory.
+- **Add Root Folder**: Click **"Add Folder"** to open a native folder picker (zenity / kdialog) and add any local or network drive directory.
 - **Settings Page Management**: Manage configured directories directly in **Settings > General & Paths > Post-Forge Showcase & Media Gallery Directories**, where users can review all registered folders, detect missing paths with warning badges, add new directories, and remove troublesome or high-latency paths.
-- **Manage Folders Dialog**: Dedicated in-gallery panel displaying all registered libraries with indexed item counts, quick 1-click **Open in Windows File Explorer**, and **Remove Library** buttons.
+- **Manage Folders Dialog**: Dedicated in-gallery panel displaying all registered libraries with indexed item counts, quick 1-click **Open in File Manager**, and **Remove Library** buttons.
 - **1-Click Card Removal**: In folder hierarchy view at the root level, each library card features a direct **Remove (🗑️)** button to detach the library immediately from the Showcase.
 - **Persistence**: Configured libraries are stored in `ShowcaseDirectories` inside `~/.loramancer/settings.json`.
 

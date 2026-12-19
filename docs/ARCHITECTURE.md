@@ -2,12 +2,12 @@
 
 ## High-Level Architecture
 
-LoRAMancer is constructed as a .NET 10 MAUI Blazor Hybrid application for Windows with cross-platform network capability. It combines the UI performance and rich component ecosystem of MudBlazor with native Windows file dialogs, background process orchestration, an embedded Kestrel web server, and deep Python/PyTorch virtual environment management across NVIDIA, AMD, Intel, and CPU.
+LoRAMancer is constructed as a .NET 10 Blazor desktop application for Linux, hosted in a native window by Photino.Blazor (WebKitGTK), with cross-platform network capability. It combines the UI performance and rich component ecosystem of MudBlazor with native zenity/kdialog file dialogs, background process orchestration, an embedded Kestrel web server, and deep Python/PyTorch virtual environment management across NVIDIA, AMD, Intel, and CPU.
 
 ```
 +-----------------------------------------------------------------------------------------+
 |                                      LoRAMancer UI                                      |
-|    Blazor Hybrid Desktop (MudBlazor, Dark Mode) / Embedded Web UI (Linux, Mac, Tablet)   |
+|    Photino.Blazor Desktop (MudBlazor, Dark Mode) / Embedded Web UI (Linux, Mac, Tablet)   |
 +-----------------------------------------------------------------------------------------+
                                              |
        +--------------------+----------------+--------------------+--------------------+
@@ -33,18 +33,18 @@ LoRAMancer is constructed as a .NET 10 MAUI Blazor Hybrid application for Window
 
 1. **One-Type-Per-File**: Each C# model, engine, service, or interface resides in its own discrete file.
 2. **K&R (OTBS) Code Formatting**: Opening brace on the statement line, closing brace matching statement indentation, braces required on all single-line blocks.
-3. **Decoupled Python Execution**: LoRAMancer does not embed Python in-process; it manages isolated virtual environments (`.venv`) using `System.Diagnostics.Process` to protect memory safety, facilitate native GPU DLL loading, and support independent Python upgrades.
-4. **Universal Hardware Acceleration**: Automatically detects host graphics hardware via WMI/driver probes and provisions the exact hardware-matched PyTorch distribution:
-   - **NVIDIA**: CUDA 12.4 index (`download.pytorch.org/whl/cu124`).
-   - **AMD**: ROCm 7.2.1/7.3+ wheels with automated Windows shared object stubs.
+3. **Decoupled Python Execution**: LoRAMancer does not embed Python in-process; it manages isolated virtual environments (`.venv`) using `System.Diagnostics.Process` to protect memory safety, facilitate native GPU library loading, and support independent Python upgrades.
+4. **Universal Hardware Acceleration**: Automatically detects host graphics hardware via `lspci` (plus `nvidia-smi` / amdgpu sysfs for VRAM) and provisions the exact hardware-matched PyTorch distribution:
+   - **NVIDIA**: CUDA 12.8 index (`download.pytorch.org/whl/cu128`).
+   - **AMD**: ROCm index (`download.pytorch.org/whl/rocm7.2`).
    - **Intel**: Intel XPU index (`download.pytorch.org/whl/xpu`).
    - **CPU**: CPU-optimized distribution (`download.pytorch.org/whl/cpu`).
 5. **Distributed & Remote Execution**:
    - **Host Mode**: Runs an embedded Kestrel server (`http://0.0.0.0:8420`) providing a web control center for Linux/Mac browsers and a REST/SSE API for desktop clients.
-   - **Client Mode**: Secondary Windows laptops running LoRAMancer can dispatch training jobs and stream real-time loss metrics from an AI PC over LAN or Tailscale.
+   - **Client Mode**: Secondary laptops running LoRAMancer can dispatch training jobs and stream real-time loss metrics from an AI PC over LAN or Tailscale.
 6. **Permanent LoRA History & Vault (`LoraHistoryService`)**: Maintains an unexpiring local ledger (`~/.loramancer/history/`) of all trained models, trigger words, hyperparameter matrices, and loss curves with one-click configuration cloning.
 7. **Zero Weight Loading SafeTensors Parser**: Reads only the 8-byte header length and JSON payload of `.safetensors` files directly from file streams, parsing LoRA metadata in sub-milliseconds without touching tensor weights.
 8. **Extensible Model Architecture System (`ModelArchitectureRegistry`)**: Decoupled registry providing presets and detection heuristics for current and future diffusion architectures (FLUX.1, SDXL, Illustrious, PonyXL, Chroma).
-9. **Desktop Window Lifecycle & System Tray Integration (`SystemTrayService`)**: Uses Win32 P/Invoke (`Shell_NotifyIconW`, window subclassing via `SetWindowSubclass`) to minimize to the Windows notification tray on close (`AppWindow.Closing`), preserving active background LoRA training jobs, live progress tooltips, and Kestrel server sessions with clean tray context menu controls.
-10. **Unified Visual Branding & Assets**: Features a cyber-sorcerer icon infused with neural tensor networks, packaged as a multi-resolution Windows PE icon (`appicon.ico`), vector artwork, and web application favicons.
+9. **Desktop Integration (`SystemTrayService`, `DesktopShell`, `NativeFileDialogService`, `ClipboardService`)**: Linux has no portable tray API, so the app offers desktop notifications (`notify-send`), `xdg-open` / FileManager1 D-Bus "reveal in file manager", zenity/kdialog pickers, and wl-copy/xclip clipboard access.
+10. **Unified Visual Branding & Assets**: Features a cyber-sorcerer icon infused with neural tensor networks, shipped as SVG and PNG for the desktop entry and as web application favicons.
 

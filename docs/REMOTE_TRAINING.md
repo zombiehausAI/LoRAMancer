@@ -6,7 +6,7 @@ LoRAMancer supports distributed remote training and cross-platform access across
 1. **Custom Server & Reverse Proxy Setup**: Run LoRAMancer behind your own existing web server setup (Nginx, Caddy, Traefik, Apache, or direct port forwarding) with custom domain support. No third-party services required.
 2. **Strict Auth Token Security**: When enabled, **every incoming connection without a valid auth token is strictly denied (HTTP 401 Unauthorized)**. Your GPU, file system, and training telemetry are completely shielded.
 3. **Progressive Web App (PWA)**: Install the remote web frontend directly as a native-feel desktop or mobile application on Linux PCs, Macs, Chromebooks, iPads, and Android phones.
-4. **App-to-App Client Mode**: Run LoRAMancer as a native desktop application on a secondary Windows laptop/PC and dispatch training jobs to the GPU on your AI PC.
+4. **App-to-App Client Mode**: Run LoRAMancer as a native desktop application on a secondary Linux laptop/PC and dispatch training jobs to the GPU on your AI PC.
 5. **Live Streaming Telemetry**: Real-time progress updates, step counters, loss metrics, and terminal console logs stream to all connected clients over Server-Sent Events (SSE).
 
 ---
@@ -19,7 +19,7 @@ On the computer with the training GPU (AMD ROCm, NVIDIA CUDA, Intel XPU):
 3. Configure the listening parameters:
    - **Port**: Default `8420` (or any custom internal port).
    - **Bind IP**: `0.0.0.0` (all network adapters) or `127.0.0.1` (local loopback only behind local reverse proxy).
-   - **Auto-Configure Windows Firewall**: Click the **Auto-Configure Windows Firewall** button directly below the port input. This automatically elevates with a UAC prompt and executes `netsh advfirewall` to add an inbound rule (`LoRAMancer Web Server`) allowing TCP traffic on your configured port across all network profiles.
+   - **Open Port in Firewall**: Click the **Open Port in Firewall (firewalld / ufw)** button below the port input. It asks for administrator authorization (polkit `pkexec`) and allows TCP traffic on your configured port with whichever of firewalld or ufw is installed.
    - **Auth Token**: Enter your private secret token/key.
    - **Strict Auth (Deny Missing Token)**: When enabled, any request without this token is immediately rejected with HTTP 401.
 
@@ -89,9 +89,9 @@ The remote interface is a fully compliant Progressive Web App (PWA):
 
 ---
 
-## 5. Windows Desktop Client Mode (Laptop / Secondary PC)
+## 5. Desktop Client Mode (Laptop / Secondary PC)
 
-If you are on another Windows PC and prefer using the native Windows desktop client:
+If you are on another Linux PC and prefer using the native desktop client:
 1. Install and launch LoRAMancer on your laptop (no GPU or PyTorch installation required).
 2. Navigate to **Settings → Remote Server & Worker**.
 3. Under **Remote Client Mode**:

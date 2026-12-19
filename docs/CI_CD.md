@@ -1,86 +1,29 @@
 # CI/CD & Release Pipeline
 
-LoRAMancer uses GitHub Actions to automate builds, testing, and distribution for Windows x64.
+Two GitHub Actions workflows (Ubuntu runners):
 
----
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `ci.yml` | pull requests, manual | shellcheck on `packaging/install.sh`, `loramancer.sh`, `build-installer.sh`; `dotnet build`; unit tests |
+| `release.yml` | push to `main`, manual | reads `VERSION`; always runs the tests; if tag `v<VERSION>` does not exist yet, builds the tarball and creates the GitHub release |
 
-## Single Source of Truth for Versions
+## Releasing
 
-The project version is managed in a single settings file located in the root repository directory:
+1. Change `VERSION` (strict `MAJOR.MINOR.PATCH`).
+2. Merge to `main`.
+3. The workflow publishes `v<VERSION>` with `loramancer-v<VERSION>-linux-x64.tar.gz`, its `.sha256`, and a standalone `install.sh`.
 
-```json
-// version.json
-{
-  "version": "1.0.0"
-}
+Pushes to `main` without a version bump only run the tests. The in-app updater and `loramancer-install update` both read these releases, so the asset names must stay `loramancer-vX.Y.Z-linux-x64.tar.gz`.
+
+## Branches
+
+- `main`: Linux, the supported line.
+- `windows`: legacy Windows (MAUI) snapshot, unsupported. CI does not run on it.
+
+## Local equivalent
+
+```bash
+./loramancer.sh test && ./build-installer.sh targz
 ```
 
-Whenever you want to bump the release version, edit this file. The build pipeline and installer script automatically consume it.
-
----
-
-## Branching & Release Architecture
-
-LoRAMancer uses a clean two-branch deployment strategy:
-
-```
-feature/bugfix branches
-        │ (no CI builds)
-        ▼
-   dev branch ───► GitHub Actions: "LoRAMancer Dev Build"
-        │          ├── Compiles Release binaries
-        │          ├── Packages ZIP & Inno Setup EXE
-        │          └── Publishes rolling "dev-preview" Pre-Release
-        │
-   (stable PR / merge)
-        ▼
-  main branch ───► GitHub Actions: "LoRAMancer Release"
-                   ├── Runs complete test suite
-                   ├── Compiles Release binaries
-                   ├── Packages ZIP & Inno Setup EXE
-                   └── Publishes official "vX.Y.Z" Latest Release
-```
-
-### 1. Dev Track (`dev` Branch)
-- **Trigger**: Every push to `dev`, or manual trigger via `workflow_dispatch`.
-- **Versioning**: `$baseVersion-dev.<github_run_number>` (e.g., `1.0.0-dev.14`).
-- **Release Target**: Updates the rolling GitHub **Pre-release** tagged `dev-preview` with the latest `.exe` installer, `.zip` archive, and SHA-256 checksums.
-
-### 2. Stable Track (`main` Branch)
-- **Trigger**: Every push or merge into `main`, or manual trigger via `workflow_dispatch`.
-- **Versioning**: Uses the clean version from `version.json` (e.g., `1.0.0`).
-- **Release Target**: Creates or updates an official permanent release (e.g., `v1.0.0`) marked as **Latest Release**.
-
-### 3. Feature / Working Branches
-- Any other branch name (such as `feature/*`, `fix/*`, `experiment/*`) will **not** trigger builds on push. You can push as many intermediate commits as needed without triggering CI runs.
-
----
-
-## In-App Auto-Update & Channel Awareness
-
-LoRAMancer's internal auto-updater (`AutoUpdateService`) is build-aware:
-
-1. **Automatic Channel Presetting**:
-   - If the installed app is built from `dev` (version containing `-dev` or `-preview`), the updater automatically defaults to the **Dev Preview** channel.
-   - If built from `main`, it defaults to the **Stable** channel.
-2. **Channel Endpoints**:
-   - **Stable Channel**: Queries GitHub Releases API for `/releases/latest`.
-   - **Dev Channel**: Queries GitHub Releases API for `/releases/tags/dev-preview`.
-3. **Manual Channel Switching**:
-   - Users can switch their preferred channel directly inside the app on the `/updates` page.
-
-
-## Local Packaging
-
-To run the full build, test, and packaging pipeline locally on Windows:
-
-```powershell
-# Build and package based on version.json
-.\Build-And-Package.ps1
-
-# Override version dynamically for local testing
-.\Build-And-Package.ps1 -Version "1.0.0-beta.1"
-
-# Build and immediately install locally for testing
-.\Build-And-Package.ps1 -Install
-```
+Tests must pass without a GPU, a display, or network access.

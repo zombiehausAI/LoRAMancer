@@ -1,6 +1,6 @@
 # LoRAMancer Training Wizard & Estimators
 
-LoRAMancer provides a streamlined, Easy Use training creation workflow tailored specifically for AMD ROCm hardware on Windows.
+LoRAMancer provides a streamlined, Easy Use training creation workflow tailored for AMD ROCm hardware (and NVIDIA / Intel) on Linux.
 
 ## 1. Subject-Type Intelligent Presets
 
@@ -43,7 +43,7 @@ Prior to initiating training, the pre-flight advisor validates:
 1. **ROCm PyTorch Availability**: Ensures AMD GPU is recognized.
 2. **VRAM Safety**: Alerts if estimated memory usage approaches or exceeds physical VRAM, recommending disk latent caching.
 3. **Storage Buffer**: Confirms at least 10 GB of free disk space on the target output drive for weights, optimizer states, and latents.
-4. **Attention & Precision Guards**: Automatically mandates `sdpa` attention and `bf16` precision to prevent Windows ROCm driver panics or NaN loss spikes.
+4. **Attention & Precision Guards**: Automatically mandates `sdpa` attention and `bf16` precision to prevent ROCm driver panics or NaN loss spikes.
 
 ## 5. Reopening & Editing Past or Failed Runs in Wizard
 
@@ -91,7 +91,7 @@ Training execution is decoupled from page navigation and UI lifecycle:
 - **Decoupled Background Execution**: When training starts, the Python process runs on an asynchronous worker pool managed by `TrainingRunnerService`. Navigating away from `/training` (e.g. browsing your LoRA library, inspecting metadata, or checking history) does not interrupt or abort the active training run.
 - **Log Buffering & Seamless Reconnection**: Log streams and step progression are buffered in-memory. Returning to the Training Console immediately repopulates the console window with prior terminal output.
 - **Synchronous Process Tree Termination**: Clicking **Stop Training** halts Python and its worker tree synchronously (`WaitForExit`), preventing orphaned PyTorch processes.
-- **GPU Driver & VRAM Cooldown**: Windows ROCm / HIP driver context teardown requires 1–2 seconds to release pinned allocations. LoRAMancer enforces an automatic cooldown guard before initializing a new training run, preventing `HIP error` or `CUDA OutOfMemory` failures when stopping and quickly restarting.
+- **GPU Driver & VRAM Cooldown**: ROCm / HIP driver context teardown requires 1–2 seconds to release pinned allocations. LoRAMancer enforces an automatic cooldown guard before initializing a new training run, preventing `HIP error` or `CUDA OutOfMemory` failures when stopping and quickly restarting.
 
 ## 11. Favorite & Custom Training Recipes (JSON Presets)
 

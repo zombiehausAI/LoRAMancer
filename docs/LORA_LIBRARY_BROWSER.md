@@ -141,7 +141,7 @@ A central feature of LoRAMancer is borrowing the mathematical settings from high
     - `hyperparameters`: Rank (dim), alpha, learning rates (UNet and Text Encoder), optimizer, scheduler, epochs, steps, resolution, and precision.
     - `civitai`: Model version, base model, Civitai URL, and trained trigger tags.
     - `raw_header_metadata`: Complete key-value dictionary of all raw embedded SafeTensors header attributes (such as `ss_network_args`, `ss_optimizer_args`, `ss_dataset_dirs`, `ss_tag_frequency`, `ss_bucket_info`, etc.).
-- **Reveal in Explorer**: Opens Windows Explorer with the specific `.safetensors` file selected.
+- **Reveal in Explorer**: Opens your file manager (via the FileManager1 D-Bus interface, falling back to `xdg-open`) with the specific `.safetensors` file selected.
 
 ---
 
@@ -179,7 +179,7 @@ Every LoRA card and table row in the Vault features instant access to a comprehe
    - **Fetch Civitai Info & Preview**: Queries Civitai API by hash to download model cards, descriptions, tags, and preview thumbnails.
    - **Refresh from Disk**: Re-reads headers directly from storage to update dimensions and file state.
    - **Inspect Header Metadata**: Slides out the non-blocking header inspector drawer.
-   - **Reveal in Explorer**: Opens Windows Explorer with the specific `.safetensors` file selected.
+   - **Reveal in Explorer**: Opens your file manager (via the FileManager1 D-Bus interface, falling back to `xdg-open`) with the specific `.safetensors` file selected.
 
 ---
 

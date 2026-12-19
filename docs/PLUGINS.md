@@ -261,7 +261,7 @@ When a Python plugin is discovered, installed, or updated:
 2. If missing, it invokes Python to create the isolated virtual environment: `python -m venv plugins/<name>/.venv`.
 3. Upgrades `pip`, `setuptools`, and `wheel` inside the plugin's `.venv`.
 4. **PyTorch Hardware Matching**: If `requirements.txt` requires `torch`, the plugin manager queries the host's hardware vendor (AMD ROCm, NVIDIA CUDA, Intel XPU, or CPU fallback) and automatically installs the appropriate hardware-accelerated PyTorch distribution before general packages:
-   - **AMD ROCm**: Installs the configured ROCm Windows wheels from Radeon repos (or local cache).
+   - **AMD ROCm**: Installs PyTorch from the configured ROCm index (default `download.pytorch.org/whl/rocm7.2`).
    - **NVIDIA**: Installs CUDA wheels via `--index-url https://download.pytorch.org/whl/cu124`.
    - **Intel**: Installs XPU wheels via `--index-url https://download.pytorch.org/whl/xpu`.
    - **CPU**: Installs CPU-only wheels via `--index-url https://download.pytorch.org/whl/cpu`.
@@ -286,7 +286,7 @@ LoRAMancer includes full Git integration in the UI for effortless plugin discove
 - **Rebuild .venv**: Cleanly tears down the existing `.venv` directory (clearing any file attribute locks) and performs a fresh provisioning and dependency installation run.
 - **Remove .venv**: Safely deletes the `.venv` directory for a Python plugin, resetting its state without deleting the plugin code or Git repository.
 - **Enable / Disable**: Toggle the switch on any plugin card. Disabled plugins are flagged with a `.disabled` marker file in their directory, persisting state across application restarts and updates.
-- **Delete Plugin**: Click the delete icon to remove the plugin directory and unregister it. Read-only Git attributes are automatically cleared to prevent file lock errors on Windows.
+- **Delete Plugin**: Click the delete icon to remove the plugin directory and unregister it. Read-only Git attributes are automatically cleared.
 - **Test Run**: Send a ping diagnostic command to verify that the C# assembly or Python script executes cleanly inside its environment.
 - **Live Output Log**: A streaming console card displays real-time `stdout`/`stderr` from Git operations, `pip` installations, and venv rebuilds with thread-safe UI updates.
 
@@ -524,7 +524,7 @@ For community search engines, media archives, and reference image discovery exte
 If your Python plugin relies on PyTorch (e.g. for vision or embedding models), include `torch` in `requirements.txt`. 
 
 When LoRAMancer provisions the plugin's `.venv`, it automatically detects the host GPU vendor and executes hardware-matched installation before general dependencies:
-* **AMD Radeon / ROCm**: Installs Windows ROCm wheels from the configured Radeon repository.
+* **AMD Radeon / ROCm**: Installs PyTorch from the configured ROCm wheel index.
 * **NVIDIA RTX / CUDA**: Installs CUDA wheels via `--index-url https://download.pytorch.org/whl/cu124`.
 * **Intel Arc / XPU**: Installs Intel XPU wheels via `--index-url https://download.pytorch.org/whl/xpu`.
 * **CPU fallback**: Installs lightweight CPU wheels.
