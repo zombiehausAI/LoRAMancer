@@ -33,7 +33,8 @@
         <PackageReference Include="Photino.Blazor" Version="4.0.13" />
         <PackageReference Include="MudBlazor" Version="8.2.0" />
         <PackageReference Include="Npgsql" Version="10.0.3" />
-        <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
+        <PackageReference Include="SkiaSharp" Version="4.159.0" />
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
         <PackageReference Include="YamlDotNet" Version="16.3.0" />
         <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.2" />
         <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.11" />

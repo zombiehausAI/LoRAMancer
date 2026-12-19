@@ -71,7 +71,7 @@ The gallery supports an intuitive hierarchical folder browsing experience reflec
 To deliver fast, responsive loading without freezing the UI or tripping WebView2 local file access restrictions, thumbnails are generated on the fly and cached permanently in the user settings directory:
 - **Storage Location**: Stored as compressed, high-performance JPEGs in `~/.loramancer/showcase_thumbnails/`.
 - **Media Format Handlers**:
-  - **Images**: In-process downscaling (ImageSharp) down to 380px with EXIF orientation correction, falling back to FFmpeg if needed.
+  - **Images**: In-process downscaling (SkiaSharp) down to 380px with EXIF orientation correction, falling back to FFmpeg if needed.
   - **Videos**: Extracts video snapshot frames using `ffmpeg -ss 00:00:01 -i ... -vframes 1 -vf "scale=380:-1"` (with fallback to `00:00:00` for micro-clips).
   - **Audio**: Generates purple waveform visualizations directly from audio files using `ffmpeg -i ... -filter_complex "showwavespic=s=380x190:colors=#cba6f7"`.
 - **In-Memory & Background Concurrency**: Non-blocking asynchronous loading with `ConcurrentDictionary` deduplication ensures instant UI rendering and smooth scrolling.

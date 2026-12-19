@@ -140,7 +140,7 @@ LoRAMancer stands on the shoulders of incredible open-source projects and commun
 
 ## Support & Contributions
 
-If you find LoRAMancer helpful for your AI workflows, training setups, or Windows ROCm research, consider supporting ongoing development:
+If you find LoRAMancer helpful for your AI workflows, training setups, or ROCm research, consider supporting ongoing development:
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/zombiehaus)
 

@@ -403,10 +403,10 @@ public sealed class PostForgeShowcaseTests {
             // Create a small valid PNG image
             string sampleImage = Path.Combine(tempRoot, "test_render.png");
             byte[] minimalPng;
-            using (var img = new SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.Rgb24>(8, 8))
-            using (var pngStream = new MemoryStream()) {
-                SixLabors.ImageSharp.ImageExtensions.SaveAsPng(img, pngStream);
-                minimalPng = pngStream.ToArray();
+            using (var bmp = new SkiaSharp.SKBitmap(8, 8))
+            using (var img = SkiaSharp.SKImage.FromBitmap(bmp))
+            using (var data = img.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100)) {
+                minimalPng = data.ToArray();
             }
             await File.WriteAllBytesAsync(sampleImage, minimalPng);
 
