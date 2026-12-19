@@ -99,28 +99,27 @@ public sealed class AmdVenvProvisioner {
             info.GpuName = "AMD Radeon Graphics (Fallback)";
         }
 
-        string rocmDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AMD", "ROCm");
+        string rocmDir = PlatformPaths.RocmDirectory;
         info.RocmDriverFound = Directory.Exists(rocmDir);
         info.RocmVersion = info.RocmDriverFound ? "7.2.1" : (info.DetectedVendor == HardwareVendor.Amd ? "Not Found (Driver)" : "N/A (Non-AMD)");
     }
 
     public async Task DetectSystemPythonAsync(AmdEnvironmentInfo info, CancellationToken cancellationToken = default) {
-        string preferred = _settingsService?.Current.PreferredPythonPath ?? "python.exe";
+        string preferred = _settingsService?.Current.PreferredPythonPath ?? PlatformPaths.DefaultPython;
         string[] candidates = new[] {
             preferred,
-            Path.Combine(AiToolkitSetupService.GetDefaultVenvPath(), "Scripts", "python.exe"),
-            @"D:\AI\LoRAMancer\.venv\Scripts\python.exe",
+            PlatformPaths.VenvPython(AiToolkitSetupService.GetDefaultVenvPath()),
             "python3.12",
+            "python3.11",
             "python",
-            "py -3.12"
         };
 
         foreach (string cmd in candidates.Distinct(StringComparer.OrdinalIgnoreCase)) {
             try {
                 string versionOutput = string.Empty;
                 int exitCode = await _processRunner.RunAsync(
-                    "pwsh.exe",
-                    $"-NoProfile -Command \"& {cmd} --version\"",
+                    cmd,
+                    "--version",
                     Directory.GetCurrentDirectory(),
                     null,
                     line => versionOutput += line,
@@ -177,7 +176,7 @@ public sealed class AmdVenvProvisioner {
     ) {
         ArgumentException.ThrowIfNullOrWhiteSpace(targetDirectory);
         string venvPath = Path.Combine(targetDirectory, ".venv");
-        string pythonExe = Path.Combine(venvPath, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(venvPath);
 
         AmdEnvironmentInfo envInfo = new();
         DetectGpuHardware(envInfo);
@@ -189,8 +188,8 @@ public sealed class AmdVenvProvisioner {
         if (!File.Exists(pythonExe)) {
             onProgress?.Invoke("[Provisioner] Creating dedicated Python 3.12 virtual environment (.venv)...");
             int venvExit = await _processRunner.RunAsync(
-                "pwsh.exe",
-                $"-NoProfile -Command \"python -m venv '{venvPath}'\"",
+                PlatformPaths.DefaultPython,
+                $"-m venv \"{venvPath}\"",
                 targetDirectory,
                 null,
                 line => onProgress?.Invoke($"[venv] {line}"),
@@ -598,15 +597,14 @@ public sealed class AmdVenvProvisioner {
     public async Task<VenvPackageStatus> GetVenvPackageInfoAsync(string targetDirectory, CancellationToken cancellationToken = default) {
         VenvPackageStatus status = new();
         string venvPath = Path.Combine(targetDirectory, ".venv");
-        string pythonExe = Path.Combine(venvPath, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(venvPath);
 
         if (!File.Exists(pythonExe)) {
             string[] fallbacks = new[] {
                 _settingsService?.Current.PreferredPythonPath ?? "",
-                AiToolkitSetupService.GetDefaultVenvPath() != null ? Path.Combine(AiToolkitSetupService.GetDefaultVenvPath(), "Scripts", "python.exe") : "",
-                @"D:\AI\LoRAMancer\.venv\Scripts\python.exe",
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LoRAMancer", ".venv", "Scripts", "python.exe"),
-                Path.Combine(targetDirectory, "tools", "ai-toolkit", ".venv", "Scripts", "python.exe")
+                AiToolkitSetupService.GetDefaultVenvPath() != null ? PlatformPaths.VenvPython(AiToolkitSetupService.GetDefaultVenvPath()) : "",
+                    PlatformPaths.VenvPython(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LoRAMancer", ".venv")),
+                PlatformPaths.VenvPython(Path.Combine(targetDirectory, "tools", "ai-toolkit", ".venv"))
             };
             foreach (var cand in fallbacks) {
                 if (!string.IsNullOrWhiteSpace(cand) && File.Exists(cand)) {
@@ -670,7 +668,7 @@ public sealed class AmdVenvProvisioner {
 
     public async Task UpgradePipAsync(string targetDirectory, Action<string>? onProgress, CancellationToken cancellationToken = default) {
         string venvPath = Path.Combine(targetDirectory, ".venv");
-        string pythonExe = Path.Combine(venvPath, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(venvPath);
         if (!File.Exists(pythonExe)) {
             throw new FileNotFoundException("Cannot upgrade pip: .venv does not exist.", pythonExe);
         }
@@ -700,7 +698,7 @@ public sealed class AmdVenvProvisioner {
         CancellationToken cancellationToken = default
     ) {
         string venvPath = Path.Combine(targetDirectory, ".venv");
-        string pythonExe = Path.Combine(venvPath, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(venvPath);
         if (!File.Exists(pythonExe)) {
             throw new FileNotFoundException("Cannot switch PyTorch: .venv does not exist.", pythonExe);
         }

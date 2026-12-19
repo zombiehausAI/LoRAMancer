@@ -176,10 +176,9 @@ public sealed class ShowcaseThumbnailService {
         _ffmpegSearched = true;
 
         string[] candidates = new[] {
-            @"C:\tools\ffmpeg\bin\ffmpeg.exe",
-            @"C:\ProgramData\chocolatey\bin\ffmpeg.exe",
-            @"C:\ffmpeg\bin\ffmpeg.exe",
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "bin", "ffmpeg.exe")
+            "/usr/bin/ffmpeg",
+            "/usr/local/bin/ffmpeg",
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".loramancer", "bin", "ffmpeg")
         };
 
         foreach (string candidate in candidates) {
@@ -192,8 +191,8 @@ public sealed class ShowcaseThumbnailService {
         try {
             string? pathVar = Environment.GetEnvironmentVariable("PATH");
             if (!string.IsNullOrWhiteSpace(pathVar)) {
-                foreach (string part in pathVar.Split(';', StringSplitOptions.RemoveEmptyEntries)) {
-                    string candidate = Path.Combine(part.Trim(), "ffmpeg.exe");
+                foreach (string part in pathVar.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)) {
+                    string candidate = Path.Combine(part.Trim(), "ffmpeg");
                     if (File.Exists(candidate)) {
                         _cachedFfmpegPath = candidate;
                         return _cachedFfmpegPath;

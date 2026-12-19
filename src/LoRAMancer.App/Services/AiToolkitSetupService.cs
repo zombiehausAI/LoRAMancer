@@ -107,7 +107,7 @@ public sealed class AiToolkitSetupService {
 
             string commit = string.Empty;
             int exit = await _processRunner.RunAsync(
-                "git.exe",
+                "git",
                 "log -1 --format=\"%h (%cd) - %s\" --date=short",
                 installDir,
                 GetIsolatedEnvironmentVariables(),
@@ -138,7 +138,7 @@ public sealed class AiToolkitSetupService {
 
             string branch = string.Empty;
             int exit = await _processRunner.RunAsync(
-                "git.exe",
+                "git",
                 "branch --show-current",
                 installDir,
                 GetIsolatedEnvironmentVariables(),
@@ -160,7 +160,7 @@ public sealed class AiToolkitSetupService {
     public async Task<bool> IsGitInstalledAsync(CancellationToken cancellationToken = default) {
         try {
             int exit = await _processRunner.RunAsync(
-                "git.exe",
+                "git",
                 "--version",
                 GetApplicationRoot(),
                 GetIsolatedEnvironmentVariables(),
@@ -220,7 +220,7 @@ public sealed class AiToolkitSetupService {
 
         string currentBranch = string.Empty;
         await _processRunner.RunAsync(
-            "git.exe",
+            "git",
             "branch --show-current",
             installDir,
             envVars,
@@ -235,7 +235,7 @@ public sealed class AiToolkitSetupService {
 
         string fetchError = string.Empty;
         int fetchExit = await _processRunner.RunAsync(
-            "git.exe",
+            "git",
             $"fetch origin \"{branch}\"",
             installDir,
             envVars,
@@ -267,7 +267,7 @@ public sealed class AiToolkitSetupService {
 
         int commitsBehind = 0;
         await _processRunner.RunAsync(
-            "git.exe",
+            "git",
             $"rev-list --count HEAD..origin/\"{branch}\"",
             installDir,
             envVars,
@@ -283,7 +283,7 @@ public sealed class AiToolkitSetupService {
         string remoteCommit = string.Empty;
         if (commitsBehind > 0) {
             await _processRunner.RunAsync(
-                "git.exe",
+                "git",
                 $"log -1 --format=\"%h (%cd) - %s\" --date=short origin/\"{branch}\"",
                 installDir,
                 envVars,
@@ -347,7 +347,7 @@ public sealed class AiToolkitSetupService {
 
         onProgress?.Invoke($"[AI-Toolkit] Fetching updates from origin/{branch} in {installDir}...");
         await _processRunner.RunAsync(
-            "git.exe",
+            "git",
             $"fetch origin \"{branch}\"",
             installDir,
             envVars,
@@ -358,7 +358,7 @@ public sealed class AiToolkitSetupService {
 
         string currentBranch = string.Empty;
         await _processRunner.RunAsync(
-            "git.exe",
+            "git",
             "branch --show-current",
             installDir,
             envVars,
@@ -374,7 +374,7 @@ public sealed class AiToolkitSetupService {
         if (!string.Equals(currentBranch, branch, StringComparison.OrdinalIgnoreCase)) {
             onProgress?.Invoke($"[AI-Toolkit] Switching branch from '{currentBranch}' to '{branch}'...");
             int checkoutExit = await _processRunner.RunAsync(
-                "git.exe",
+                "git",
                 $"checkout \"{branch}\"",
                 installDir,
                 envVars,
@@ -385,7 +385,7 @@ public sealed class AiToolkitSetupService {
             if (checkoutExit != 0) {
                 onProgress?.Invoke($"[AI-Toolkit] Creating and tracking local branch '{branch}' from 'origin/{branch}'...");
                 await _processRunner.RunAsync(
-                    "git.exe",
+                    "git",
                     $"checkout -B \"{branch}\" \"origin/{branch}\"",
                     installDir,
                     envVars,
@@ -398,7 +398,7 @@ public sealed class AiToolkitSetupService {
 
         onProgress?.Invoke($"[AI-Toolkit] Pulling latest changes for branch '{branch}' in {installDir}...");
         int pullExit = await _processRunner.RunAsync(
-            "git.exe",
+            "git",
             $"pull origin \"{branch}\" --recurse-submodules",
             installDir,
             envVars,
@@ -413,7 +413,7 @@ public sealed class AiToolkitSetupService {
 
         onProgress?.Invoke("[AI-Toolkit] Synchronizing submodules...");
         await _processRunner.RunAsync(
-            "git.exe",
+            "git",
             "submodule update --init --recursive",
             installDir,
             envVars,
@@ -426,12 +426,12 @@ public sealed class AiToolkitSetupService {
             ? venvPath
             : GetDefaultVenvPath();
 
-        string pythonExe = Path.Combine(effectiveVenv, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(effectiveVenv);
         if (!File.Exists(pythonExe)) {
             if (_venvProvisioner != null) {
                 onProgress?.Invoke($"[AI-Toolkit] Dedicated .venv not found at {effectiveVenv}. Provisioning compute environment first...");
                 await _venvProvisioner.ProvisionVenvAsync(GetApplicationRoot(), onProgress, cancellationToken: cancellationToken);
-                pythonExe = Path.Combine(effectiveVenv, "Scripts", "python.exe");
+                pythonExe = PlatformPaths.VenvPython(effectiveVenv);
             }
         }
 
@@ -510,7 +510,7 @@ public sealed class AiToolkitSetupService {
         if (!Directory.Exists(installDir) || !Directory.Exists(Path.Combine(installDir, ".git"))) {
             onProgress?.Invoke($"[AI-Toolkit] Cloning repository (branch: '{branch}') from {repoUrl} (including submodules)...");
             int cloneExit = await _processRunner.RunAsync(
-                "git.exe",
+                "git",
                 $"clone -b \"{branch}\" --recurse-submodules \"{repoUrl}\" \"{installDir}\"",
                 parentDir,
                 envVars,
@@ -522,7 +522,7 @@ public sealed class AiToolkitSetupService {
             if (cloneExit != 0) {
                 onProgress?.Invoke($"[AI-Toolkit] Clone on branch '{branch}' failed. Falling back to default branch clone...");
                 cloneExit = await _processRunner.RunAsync(
-                    "git.exe",
+                    "git",
                     $"clone --recurse-submodules \"{repoUrl}\" \"{installDir}\"",
                     parentDir,
                     envVars,
@@ -538,7 +538,7 @@ public sealed class AiToolkitSetupService {
         } else {
             onProgress?.Invoke("[AI-Toolkit] Existing repository detected. Updating submodules...");
             await _processRunner.RunAsync(
-                "git.exe",
+                "git",
                 "submodule update --init --recursive",
                 installDir,
                 envVars,
@@ -552,12 +552,12 @@ public sealed class AiToolkitSetupService {
             ? venvPath
             : GetDefaultVenvPath();
 
-        string pythonExe = Path.Combine(effectiveVenv, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(effectiveVenv);
         if (!File.Exists(pythonExe)) {
             if (_venvProvisioner != null) {
                 onProgress?.Invoke($"[AI-Toolkit] Dedicated .venv not found at {effectiveVenv}. Provisioning compute environment first...");
                 await _venvProvisioner.ProvisionVenvAsync(GetApplicationRoot(), onProgress, cancellationToken: cancellationToken);
-                pythonExe = Path.Combine(effectiveVenv, "Scripts", "python.exe");
+                pythonExe = PlatformPaths.VenvPython(effectiveVenv);
             }
         }
 

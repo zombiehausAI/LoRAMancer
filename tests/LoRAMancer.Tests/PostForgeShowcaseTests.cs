@@ -384,7 +384,7 @@ public sealed class PostForgeShowcaseTests {
         string? ffmpeg = ShowcaseThumbnailService.FindFfmpeg();
         if (ffmpeg != null) {
             Assert.True(File.Exists(ffmpeg));
-            Assert.EndsWith("ffmpeg.exe", ffmpeg, StringComparison.OrdinalIgnoreCase);
+            Assert.EndsWith("ffmpeg", ffmpeg, StringComparison.Ordinal);
         } else {
             // On CI runners or fresh systems without FFmpeg installed, FindFfmpeg gracefully returns null
             Assert.Null(ffmpeg);

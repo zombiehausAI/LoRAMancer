@@ -76,13 +76,13 @@ public sealed class OverbakeRadarService {
 
     public string ResolvePythonExecutable() {
         string defaultVenv = AiToolkitSetupService.GetDefaultVenvPath();
-        string venvPython = Path.Combine(defaultVenv, "Scripts", "python.exe");
+        string venvPython = PlatformPaths.VenvPython(defaultVenv);
         if (File.Exists(venvPython)) return venvPython;
 
-        string preferred = _settingsService?.Current.PreferredPythonPath ?? "python.exe";
+        string preferred = _settingsService?.Current.PreferredPythonPath ?? PlatformPaths.DefaultPython;
         if (File.Exists(preferred)) return preferred;
 
-        return "python.exe";
+        return PlatformPaths.DefaultPython;
     }
 
     public async Task<OverbakeModelReport> AnalyzeLoraOverbakeAsync(

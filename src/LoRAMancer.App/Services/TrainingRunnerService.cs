@@ -288,9 +288,9 @@ public sealed class TrainingRunnerService {
             }
         }
 
-        string pythonExe = Path.Combine(venvPath, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(venvPath);
         if (!File.Exists(pythonExe)) {
-            pythonExe = "python.exe";
+            pythonExe = PlatformPaths.DefaultPython;
         }
 
         int configuredSteps = 0;

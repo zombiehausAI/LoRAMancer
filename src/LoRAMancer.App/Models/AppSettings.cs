@@ -31,7 +31,7 @@ public sealed class AppSettings {
     public string CpuIndexUrl { get; set; } = "https://download.pytorch.org/whl/cpu";
     public string CpuPackageSpec { get; set; } = "torch torchvision torchaudio";
 
-    public string PreferredPythonPath { get; set; } = "python.exe";
+    public string PreferredPythonPath { get; set; } = LoRAMancer.App.Services.PlatformPaths.DefaultPython;
     public string DefaultOutputDirectory { get; set; } = string.Empty;
     public string LoraStorageDirectory { get; set; } = string.Empty;
     public string LastSubfolderPath { get; set; } = string.Empty;

@@ -283,7 +283,7 @@ public sealed class PluginManagerService : IDisposable {
 
         onProgress?.Invoke($"[Git] Cloning repository from {repoUrl} into {cleanName}...");
         int cloneExit = await _processRunner.RunAsync(
-            "git.exe",
+            "git",
             $"clone --recurse-submodules \"{repoUrl}\" \"{targetDir}\"",
             PluginsDirectory,
             null,
@@ -323,7 +323,7 @@ public sealed class PluginManagerService : IDisposable {
 
         onProgress?.Invoke($"[Update] Pulling latest changes for '{plugin.Name}'...");
         int pullExit = await _processRunner.RunAsync(
-            "git.exe",
+            "git",
             "pull --recurse-submodules",
             plugin.DirectoryPath,
             null,
@@ -385,14 +385,13 @@ public sealed class PluginManagerService : IDisposable {
         }
 
         string venvPath = Path.Combine(plugin.DirectoryPath, ".venv");
-        string pythonExe = Path.Combine(venvPath, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(venvPath);
 
         if (!File.Exists(pythonExe)) {
-            string shellExe = GetPowerShellExecutable();
-            onProgress?.Invoke($"[Plugin: {plugin.Name}] Creating isolated virtual environment in {venvPath} using {Path.GetFileName(shellExe)}...");
+            onProgress?.Invoke($"[Plugin: {plugin.Name}] Creating isolated virtual environment in {venvPath}...");
             int venvExit = await _processRunner.RunAsync(
-                shellExe,
-                $"-NoProfile -Command \"python -m venv '{venvPath}'\"",
+                PlatformPaths.DefaultPython,
+                $"-m venv \"{venvPath}\"",
                 plugin.DirectoryPath,
                 null,
                 line => onProgress?.Invoke(line),
@@ -621,17 +620,17 @@ public sealed class PluginManagerService : IDisposable {
 
         // Python plugin execution inside its own .venv or fallback to app venv / system python
         string venvPath = Path.Combine(manifest.DirectoryPath, ".venv");
-        string pythonExe = Path.Combine(venvPath, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(venvPath);
         if (!File.Exists(pythonExe)) {
-            string appVenv = Path.Combine(AppContext.BaseDirectory, ".venv", "Scripts", "python.exe");
+            string appVenv = PlatformPaths.VenvPython(Path.Combine(AppContext.BaseDirectory, ".venv"));
             if (File.Exists(appVenv)) {
                 pythonExe = appVenv;
             } else {
-                string currentVenv = Path.Combine(Directory.GetCurrentDirectory(), ".venv", "Scripts", "python.exe");
+                string currentVenv = PlatformPaths.VenvPython(Path.Combine(Directory.GetCurrentDirectory(), ".venv"));
                 if (File.Exists(currentVenv)) {
                     pythonExe = currentVenv;
                 } else {
-                    pythonExe = "python.exe";
+                    pythonExe = PlatformPaths.DefaultPython;
                 }
             }
         }
@@ -705,31 +704,6 @@ public sealed class PluginManagerService : IDisposable {
         public void LogError(string message, Exception? exception = null) => Console.WriteLine($"[ERROR] {message} {exception?.Message}");
     }
 
-    private static string GetPowerShellExecutable() {
-        string winDir = Environment.GetFolderPath(Environment.SpecialFolder.System);
-        string systemPowerShell = Path.Combine(winDir, "WindowsPowerShell", "v1.0", "powershell.exe");
-
-        string? pathEnv = Environment.GetEnvironmentVariable("PATH");
-        if (!string.IsNullOrEmpty(pathEnv)) {
-            foreach (string dir in pathEnv.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)) {
-                try {
-                    string pwshPath = Path.Combine(dir.Trim('\"'), "pwsh.exe");
-                    if (File.Exists(pwshPath)) {
-                        return "pwsh.exe";
-                    }
-                } catch {
-                    // Ignore invalid path segments
-                }
-            }
-        }
-
-        if (File.Exists(systemPowerShell)) {
-            return systemPowerShell;
-        }
-
-        return "powershell.exe";
-    }
-
     public bool IsWebServerRunning(string pluginId) {
         lock (_processLock) {
             if (_runningWebServers.TryGetValue(pluginId, out var proc)) {
@@ -768,14 +742,14 @@ public sealed class PluginManagerService : IDisposable {
 
         // Resolve python executable
         string venvPath = Path.Combine(manifest.DirectoryPath, ".venv");
-        string pythonExe = Path.Combine(venvPath, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(venvPath);
         if (!File.Exists(pythonExe)) {
-            string appVenv = Path.Combine(AppContext.BaseDirectory, ".venv", "Scripts", "python.exe");
+            string appVenv = PlatformPaths.VenvPython(Path.Combine(AppContext.BaseDirectory, ".venv"));
             if (File.Exists(appVenv)) {
                 pythonExe = appVenv;
             } else {
-                string currentVenv = Path.Combine(Directory.GetCurrentDirectory(), ".venv", "Scripts", "python.exe");
-                pythonExe = File.Exists(currentVenv) ? currentVenv : "python.exe";
+                string currentVenv = PlatformPaths.VenvPython(Path.Combine(Directory.GetCurrentDirectory(), ".venv"));
+                pythonExe = File.Exists(currentVenv) ? currentVenv : PlatformPaths.DefaultPython;
             }
         }
 
@@ -863,7 +837,7 @@ public sealed class PluginManagerService : IDisposable {
     /// </summary>
     public async Task<string> EnsureSharedScraperVenvAsync(Action<string>? onProgress = null, CancellationToken cancellationToken = default) {
         string venvPath = GetSharedScraperVenvPath();
-        string pythonExe = Path.Combine(venvPath, "Scripts", "python.exe");
+        string pythonExe = PlatformPaths.VenvPython(venvPath);
         if (!File.Exists(pythonExe)) {
             pythonExe = Path.Combine(venvPath, "bin", "python");
         }
@@ -871,17 +845,12 @@ public sealed class PluginManagerService : IDisposable {
         if (!File.Exists(pythonExe)) {
             Directory.CreateDirectory(Path.GetDirectoryName(venvPath)!);
             onProgress?.Invoke($"Creating shared scraper virtual environment in {venvPath}...");
-            string shellExe = Environment.OSVersion.Platform == PlatformID.Win32NT ? "powershell.exe" : "bash";
-            string cmd = Environment.OSVersion.Platform == PlatformID.Win32NT
-                ? $"-NoProfile -Command \"python -m venv '{venvPath}'\""
-                : $"-c \"python3 -m venv '{venvPath}'\"";
-
-            int exitCode = await _processRunner.RunAsync(shellExe, cmd, Environment.CurrentDirectory, null, msg => onProgress?.Invoke(msg), msg => onProgress?.Invoke(msg), cancellationToken);
+            int exitCode = await _processRunner.RunAsync(PlatformPaths.DefaultPython, $"-m venv \"{venvPath}\"", Environment.CurrentDirectory, null, msg => onProgress?.Invoke(msg), msg => onProgress?.Invoke(msg), cancellationToken);
             if (exitCode != 0) {
                 throw new InvalidOperationException($"Failed to create shared scraper venv in {venvPath}.");
             }
 
-            pythonExe = Path.Combine(venvPath, "Scripts", "python.exe");
+            pythonExe = PlatformPaths.VenvPython(venvPath);
             if (!File.Exists(pythonExe)) pythonExe = Path.Combine(venvPath, "bin", "python");
 
             onProgress?.Invoke("Installing shared scraper dependencies (requests, beautifulsoup4, cloudscraper, urllib3)...");
@@ -899,27 +868,27 @@ public sealed class PluginManagerService : IDisposable {
         // Scraper plugins check for shared scraper .venv first
         if (IsScraperPlugin(plugin)) {
             string sharedVenv = GetSharedScraperVenvPath();
-            string sharedWin = Path.Combine(sharedVenv, "Scripts", "python.exe");
+            string sharedWin = PlatformPaths.VenvPython(sharedVenv);
             if (File.Exists(sharedWin)) return sharedWin;
             string sharedUnix = Path.Combine(sharedVenv, "bin", "python");
             if (File.Exists(sharedUnix)) return sharedUnix;
         }
 
         if (!string.IsNullOrWhiteSpace(plugin.DirectoryPath)) {
-            string winVenv = Path.Combine(plugin.DirectoryPath, ".venv", "Scripts", "python.exe");
+            string winVenv = PlatformPaths.VenvPython(Path.Combine(plugin.DirectoryPath, ".venv"));
             if (File.Exists(winVenv)) return winVenv;
 
             string unixVenv = Path.Combine(plugin.DirectoryPath, ".venv", "bin", "python");
             if (File.Exists(unixVenv)) return unixVenv;
         }
 
-        string appVenv = Path.Combine(AppContext.BaseDirectory, ".venv", "Scripts", "python.exe");
+        string appVenv = PlatformPaths.VenvPython(Path.Combine(AppContext.BaseDirectory, ".venv"));
         if (File.Exists(appVenv)) return appVenv;
 
-        string currentVenv = Path.Combine(Directory.GetCurrentDirectory(), ".venv", "Scripts", "python.exe");
+        string currentVenv = PlatformPaths.VenvPython(Path.Combine(Directory.GetCurrentDirectory(), ".venv"));
         if (File.Exists(currentVenv)) return currentVenv;
 
-        return "python.exe";
+        return PlatformPaths.DefaultPython;
     }
 
     /// <summary>
